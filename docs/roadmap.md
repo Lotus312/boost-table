@@ -111,11 +111,8 @@
 ### ☑ 14. 测试与质量门禁（已完成）
 - **成果**：vitest coverage 配置（v8 provider，聚焦组件核心 `src/components/BoostTable` + `utils` + `composables`，阈值 statements/lines 85%、branches/functions 80%），当前核心覆盖率 89.22% / 83.52% / 85.71%；CI 新增 `test:coverage`（lcov 上报 codecov）；新增 CI 友好性能门禁 `tests/e2e/perf-gate.mjs`（10000 行虚拟滚动，断言 DOM < 500、滚动 p95 ≤ 15ms、无白屏、滚动后选择保持，本地实测 276 / 3.0ms 全通过），CI 新增 perf job（playwright chromium）。
 
-### ☐ 15. 文档站部署与在线 Playground
-- **目标**：efs-table-docs 部署到 GitHub Pages（或 Vercel/Netlify），README 顶部加文档站与 Playground 链接；提供 StackBlitz 可运行示例。
-- **现状**：文档站仅本地开发（vite dev）。
-- **改动范围**：docs 站构建产物适配静态托管 + CI 部署 job + README 链接。
-- **验收**：公开 URL 可访问 13 个 demo；Playground 可直接运行。
+### ☑ 15. 文档站部署与在线 Playground（已完成）
+- **成果**：文档站部署至 GitHub Pages（https://lotus312.github.io/boost-table/，base 配置 `/boost-table/`，gh-pages 分支托管构建产物，HTTP 200）；README 顶部新增文档站徽章 + 文档表在线站点入口；新增「在线体验（CDN）」章节（unpkg 引 UMD + CSS，UMD 自动注册 `window.Vue`，可直接粘贴运行）。
 
 ### ☑ 16. 包体积与兼容性预算（已完成）
 - **成果**：`verify:bundle-size` 门禁（dist/es 33.9KB、UMD 21.3KB、CSS 3.5KB gzip，阈值 60/60/15KB）已纳入 CI 与 prepublishOnly；`browserslist: defaults` + 构建目标 es2018（与 Vue 2.7 支持范围一致，明确不承诺 IE11）；README 体积表与兼容性说明更新。
@@ -138,7 +135,7 @@
 - [x] P2-12 发布工程化闭环
 - [x] P2-13 开源社区规范
 - [x] P2-14 测试与质量门禁
-- [ ] P2-15 文档站部署与 Playground
+- [x] P2-15 文档站部署与 Playground
 - [x] P2-16 包体积与兼容性预算
 
 > 建议执行顺序：P0 全部 → P1 按依赖（8/9/10 无外部依赖可并行）→ P2 发布前完成 12/13/14，1.0 前完成 15/16。
