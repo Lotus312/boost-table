@@ -301,8 +301,12 @@ export default {
       if (this.dropdownVm) return;
       if (typeof document === 'undefined') return;
 
+      // qiankun experimentalStyleIsolation 会把子应用样式 scope 为
+      // [data-qiankun="app"] 后代选择器；挂到 body 会失配导致下拉无样式。
+      // 优先挂载到子应用根元素内，回退 document.body。
+      const mountRoot = (this.$el && this.$el.closest('[data-qiankun]')) || document.body;
       const mountNode = document.createElement('div');
-      document.body.appendChild(mountNode);
+      mountRoot.appendChild(mountNode);
 
       this.dropdownVm = new DropdownConstructor({
         propsData: {

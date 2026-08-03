@@ -54,6 +54,10 @@
   "peerDependencies": {
     "vue": ">=2.6.14 <3"
   },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@vitejs/plugin-vue2": "^2.3.1",
