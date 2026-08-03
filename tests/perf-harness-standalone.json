@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-08-03T09:55:55.749Z",
+  "finishedAt": "2026-08-03T09:56:01.547Z",
+  "mode": "standalone",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "devicePixelRatio": 1
+  },
+  "thresholds": {
+    "normalInteractionP95Ms": 50,
+    "virtualUpdateP95Ms": 10,
+    "longTaskMinMs": 50,
+    "blankFrames": 0,
+    "virtualDomNodes": 300,
+    "fixedColumnDeltaPx": 1
+  },
+  "normalSelection": {
+    "scenarioReady": {
+      "vueCommitMs": 9.9,
+      "totalReadyMs": 48.1
+    },
+    "rowSelection": {
+      "samples": 30,
+      "p50Ms": 16.7,
+      "p95Ms": 18.2,
+      "maxMs": 18.3
+    },
+    "selectAll": {
+      "samples": 6,
+      "p50Ms": 16.6,
+      "p95Ms": 18.1,
+      "maxMs": 18.1
+    },
+    "domNodes": 1127,
+    "longTasks": [],
+    "pass": true
+  },
+  "normalPagination": {
+    "scenarioReady": {
+      "vueCommitMs": 3.8,
+      "totalReadyMs": 49.6
+    },
+    "pageChange": {
+      "samples": 20,
+      "p50Ms": 16.6,
+      "p95Ms": 18.4,
+      "maxMs": 18.8
+    },
+    "domNodes": 151,
+    "longTasks": [],
+    "pass": true
+  },
+  "virtual": {
+    "scenario": "virtual-frozen-10000",
+    "rows": 10000,
+    "immutableData": true,
+    "scenarioReady": {
+      "vueCommitMs": 10.1,
+      "totalReadyMs": 52.6
+    },
+    "updateCost": {
+      "samples": 180,
+      "p50Ms": 1.7,
+      "p95Ms": 3.8,
+      "maxMs": 4.2
+    },
+    "scrollToFrame": {
+      "samples": 180,
+      "p50Ms": 16.6,
+      "p95Ms": 19.7,
+      "maxMs": 21.5
+    },
+    "blankFrames": 0,
+    "blankSamples": [],
+    "domNodes": 290,
+    "domThreshold": 300,
+    "fixedColumnsMaxDeltaPx": 0,
+    "summaryAligned": true,
+    "hiddenRestore": {
+      "scrollTopDelta": 0,
+      "scrollLeftDelta": 0,
+      "selectionPreserved": true,
+      "pass": true
+    },
+    "longTasks": [],
+    "pass": true
+  },
+  "pass": true
+}

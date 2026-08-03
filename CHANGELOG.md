@@ -2,6 +2,33 @@
 
 本仓库遵循 [Conventional Commits](https://www.conventionalcommits.org/)，版本遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.2] - 2026-08-03
+
+### Fixed
+
+- 补齐 antd-vue 1.x 标准列插槽兼容：`column.scopedSlots.customRender` 可直接映射作用域单元格插槽
+- 新增 `column.slots.title` 表头 VNode 渲染器，支持与 `scopedSlots.customRender` 共用同一插槽名
+- 修复 VNode/VNode[] 表头被模板字符串化时触发 `Converting circular structure to JSON` 的渲染中断
+- 保留 `column.slots.customRender` 早期 BoostTable 配置兼容，不影响已迁移业务
+
+### Performance
+
+- 自定义滚动条尺寸改为集中布局读取后直接更新 DOM，避免度量值写回响应式状态导致整表二次 patch
+- `ResizeObserver` 补充监听滚动容器、表内容与表头，并使用 rAF 合并度量任务
+- 新增 20 列全自定义 render 的虚拟滚动与大页分页对照门禁；10K 行虚拟渲染 update p95 6.8ms，分页+虚拟滚动翻页 p95 17.5ms
+
+### Added
+
+- 文档站新增 Demo 14，复现并验证 `slots.title + scopedSlots.customRender` 同名插槽配置
+- npm 包补充收录 `src/components/BoostTable`、`src/composables`、`src/utils` 源码，便于 sourcemap 调试与按模块引用
+- TypeScript 声明补充 `BoostTableProps`、插件 `install()`、全局组件与旧列插槽类型
+
+## [0.1.1] - 2026-08-03
+
+### Fixed
+
+- 筛选下拉和分页条数菜单挂载到子应用根元素，修复 qiankun 样式隔离环境下的样式失配
+
 ## [0.1.0] - 2026-08-03
 
 首个 npm 发布版本。组件由 `EfsTable` 全面更名为 `boost-table`，并完成发布工程化。

@@ -36,7 +36,7 @@
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `title` | `string` | 列标题 |
+| `title` | `string \| number \| VNode \| VNode[] \| Function` | 列标题 |
 | `dataIndex` | `string` | record 字段名；当前不支持路径数组 |
 | `key` | `string` | 列唯一标识，默认回退到 `dataIndex` |
 | `width` | `number \| string` | 列宽；虚拟模式必须设置 |
@@ -58,7 +58,9 @@
 | `filtered` | `boolean` | 显式控制筛选激活态 |
 | `render` | `({ text, record, index, column, h }) => RenderResult` | 原生单元格渲染 |
 | `customRender` | `({ text, record, index, column }) => RenderResult` | antd-vue 1.x 兼容字段 |
-| `slots.customRender` | `string` | 指向旧作用域插槽名的兼容映射 |
+| `slots.title` | `string` | antd-vue 1.x 普通表头插槽名，支持 VNode/VNode[] |
+| `scopedSlots.customRender` | `string` | antd-vue 1.x 作用域单元格插槽名 |
+| `slots.customRender` | `string` | BoostTable 早期迁移配置的保留兼容映射 |
 
 当前未实现 `ellipsis`、`className`、`colSpan`、`rowSpan`、`responsive` 等列能力。
 

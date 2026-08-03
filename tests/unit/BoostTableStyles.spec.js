@@ -206,6 +206,52 @@ describe('BoostTable 样式系统', () => {
       await verticalScrollbar.trigger('scroll');
       expect(scroller.element.scrollTop).toBe(120);
     });
+
+    it('滚动条度量直接更新 DOM，不写回响应式状态触发整表二次更新', async () => {
+      const wrapper = mount(BoostTable, {
+        propsData: {
+          columns: fixedColumns,
+          dataSource,
+          scroll: { x: 1000, y: 200 },
+        },
+      });
+      const scroller = wrapper.find('.boost-table-scroll-wrapper').element;
+      const horizontalScrollbar = wrapper.find('.boost-table-horizontal-scrollbar').element;
+      const verticalScrollbar = wrapper.find('.boost-table-vertical-scrollbar').element;
+      const shell = wrapper.find('.boost-table-scroll-shell').element;
+      const header = wrapper.find('thead').element;
+
+      Object.defineProperties(scroller, {
+        scrollWidth: { configurable: true, value: 1000 },
+        clientWidth: { configurable: true, value: 400 },
+        scrollHeight: { configurable: true, value: 500 },
+        clientHeight: { configurable: true, value: 200 },
+      });
+      Object.defineProperty(horizontalScrollbar, 'clientWidth', {
+        configurable: true,
+        value: 400,
+      });
+      Object.defineProperty(verticalScrollbar, 'clientHeight', {
+        configurable: true,
+        value: 200,
+      });
+      shell.getBoundingClientRect = () => ({ top: 0 });
+      header.getBoundingClientRect = () => ({ bottom: 40 });
+
+      wrapper.vm.updateCustomScrollbarMetrics();
+
+      expect(horizontalScrollbar.firstElementChild.style.width).toBe('1000px');
+      expect(verticalScrollbar.firstElementChild.style.height).toBe('500px');
+      expect(shell.style.getPropertyValue('--boost-fixed-top-height')).toBe('40px');
+      expect(wrapper.vm.horizontalScrollbarContentWidth).toBeUndefined();
+      expect(wrapper.vm.verticalScrollbarContentHeight).toBeUndefined();
+      expect(wrapper.vm.verticalScrollbarTopOffset).toBeUndefined();
+
+      // 无关响应式更新不应把已测量的内联尺寸重置为初始 fallback。
+      await wrapper.setProps({ bordered: true });
+      expect(horizontalScrollbar.firstElementChild.style.width).toBe('1000px');
+      expect(verticalScrollbar.firstElementChild.style.height).toBe('500px');
+    });
   });
 
   // ============ SCSS 文件内容验证 ============

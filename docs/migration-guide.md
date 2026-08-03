@@ -57,39 +57,66 @@ import '@/styles/boost-table.scss';
 渲染优先级为：
 
 ```text
-bodyCell 插槽 > column.render > column.customRender > column.slots.customRender
+bodyCell 插槽 > column.render > column.customRender
+> column.scopedSlots.customRender > column.slots.customRender
 ```
 
 兼容层会创建规范化后的列对象，不会修改传入的原始 `columns`。
 
 > 如果旧项目仍使用 `(text, record, index)` 三个位置参数，应手动改成对象解构参数；当前兼容契约不是三参数调用。
 
-### `column.slots.customRender`
+### `column.scopedSlots.customRender` + `column.slots.title`
 
-`column.slots = { customRender: 'statusSlot' }` 的列映射仍可识别，但只有对应作用域插槽能够接收当前组件提供的对象参数时才能直接工作。
+0.1.2 起可以保留 antd-vue 1.x 标准列配置：
 
-旧版常见的多参数模板：
-
-```vue
-<template slot="statusSlot" slot-scope="text, record">
-  {{ record.status }}
-</template>
+```js
+{
+  dataIndex: 'recAccountName',
+  title: '收款户名',
+  slots: { title: 'recAccountName' },
+  scopedSlots: { customRender: 'recAccountName' },
+  width: 180,
+}
 ```
 
-不应被视为无条件兼容。建议迁移为整表 `bodyCell` 插槽：
+`slots.title` 会以 VNode 方式渲染表头，不再经过模板字符串化；
+`scopedSlots.customRender` 对应插槽接收统一对象参数：
 
 ```vue
 <boost-table :columns="columns" :data-source="rows">
-  <template #bodyCell="{ text, record, column }">
-    <span v-if="column.dataIndex === 'status'" :class="`status-${record.status}`">
-      {{ text }}
-    </span>
-    <template v-else>{{ text }}</template>
+  <template #recAccountName="scope">
+    <strong v-if="scope.title !== undefined">* {{ scope.title }}</strong>
+    <a v-else>{{ scope.text }}</a>
   </template>
 </boost-table>
 ```
 
-同时移除对应列的 `slots.customRender` 配置。`bodyCell` 会接管所有列，非目标列必须提供 `v-else` 回退，否则会显示为空。
+表头作用域为 `{ title, column }`，单元格作用域为
+`{ text, record, index, column }`。两项配置可指向同一插槽名，也可使用不同插槽。
+
+### `column.slots.customRender`
+
+BoostTable 0.1.0/0.1.1 文档中的早期映射写法仍然可用：
+
+```js
+{
+  dataIndex: 'status',
+  slots: { customRender: 'statusSlot' },
+}
+```
+
+新增列建议使用 antd-vue 1.x 标准的 `scopedSlots.customRender`。
+
+如果需要逐步迁移到 BoostTable 的统一插槽，仍可使用：
+
+```vue
+<template #bodyCell="{ text, record, column }">
+  <span v-if="column.dataIndex === 'status'" :class="`status-${record.status}`">
+    {{ text }}
+  </span>
+  <template v-else>{{ text }}</template>
+</template>
+```
 
 ## B 级：样式与主题迁移
 

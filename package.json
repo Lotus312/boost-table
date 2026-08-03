@@ -10,6 +10,9 @@
   "types": "src/types/boost-table.d.ts",
   "files": [
     "dist",
+    "src/components/BoostTable",
+    "src/composables",
+    "src/utils",
     "src/types",
     "docs/api.md",
     "docs/examples.md",

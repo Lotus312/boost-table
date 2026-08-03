@@ -42,7 +42,7 @@ Vue 2 高性能表格组件：**antd-vue 1.x API 兼容 + DOM 渲染虚拟滚动
 
 **兼容与工程**
 
-- [x] antd-vue 1.x 兼容层：`customRender`、`column.slots.customRender` 自动适配
+- [x] antd-vue 1.x 兼容层：`customRender`、`column.scopedSlots.customRender`、`column.slots.title` 原样适配
 - [x] 12 个实例方法：数据查询、选择、展开、滚动四类
 - [x] TypeScript 声明：JavaScript 源码配套完整 `.d.ts`
 - [x] qiankun 就绪：针对 qiankun 2.x JS 沙箱做专项性能验证
@@ -145,7 +145,7 @@ export default {
 
 | 文档 | 内容 |
 |---|---|
-| [在线文档站](https://lotus312.github.io/boost-table/) | 13 个可运行 Demo + API 参考（GitHub Pages 部署） |
+| [在线文档站](https://lotus312.github.io/boost-table/) | 14 个可运行 Demo + API 参考（GitHub Pages 部署） |
 | [API 参考](docs/api.md) | Props、Column、Events、Slots、Methods 与边界说明 |
 | [使用示例](docs/examples.md) | 基础、选择、分页、虚拟滚动、树形、Summary、实例方法 |
 | [迁移指南](docs/migration-guide.md) | antd-vue 1.x 迁移分级（A/B/C）与改造步骤 |

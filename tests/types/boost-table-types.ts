@@ -19,6 +19,7 @@ import BoostTable, {
   CellRenderProps,
   LegacyCellRenderProps,
   ColumnSlots,
+  ColumnScopedSlots,
   ColumnType,
   RowSelection,
   PaginationProps,
@@ -27,6 +28,7 @@ import BoostTable, {
   SummaryValueMap,
   SummaryConfig,
   TableProps,
+  BoostTableProps,
   ScrollToOptions,
   ScrollPosition,
   TableInstance,
@@ -140,9 +142,11 @@ const _col3: ColumnType<UserRecord> = {
 const _cellRenderProps = {} as CellRenderProps<UserRecord>;
 void _cellRenderProps.h;
 const _legacyRenderProps = {} as LegacyCellRenderProps<UserRecord>;
-const _columnSlots: ColumnSlots = { customRender: 'statusSlot' };
+const _columnSlots: ColumnSlots = { title: 'statusTitle', customRender: 'statusSlot' };
+const _columnScopedSlots: ColumnScopedSlots = { customRender: 'statusSlot' };
 void _legacyRenderProps.record;
 void _columnSlots.customRender;
+void _columnScopedSlots.customRender;
 
 // 当前只支持字符串 dataIndex；路径数组需等运行时实现后再开放
 const _colPath: ColumnType<UserRecord> = {
@@ -161,6 +165,15 @@ const _col4: ColumnType<UserRecord> = {
   },
   slots: { customRender: 'statusSlot' },
 };
+
+// antd-vue 1.x 列命名插槽原样兼容
+const _legacySlotColumn: ColumnType<UserRecord> = {
+  dataIndex: 'name',
+  title: '收款户名',
+  slots: { title: 'recAccountName' },
+  scopedSlots: { customRender: 'recAccountName' },
+};
+void _legacySlotColumn.scopedSlots;
 
 // filterDropdown 支持 VNode 或函数
 const _col5: ColumnType<UserRecord> = {
@@ -432,3 +445,25 @@ const _componentConstructor: VueConstructor<BoostTableComponent> = BoostTable;
 void _compScroll;
 void _compPageData;
 void _componentConstructor;
+
+// ============================================================
+// 组件 props 类型（模板提示依赖的基础）
+// ============================================================
+
+// BoostTableComponent 实例类型应包含 TableProps（ref 场景）
+const _compTyped: BoostTableComponent<UserRecord> = {} as BoostTableComponent<UserRecord>;
+_compTyped.dataSource = [{ key: 1, name: 'Alice', age: 28, status: 'active' }];
+_compTyped.columns = [_col1, _col2];
+_compTyped.rowSelection = _rs1;
+_compTyped.pagination = _pg1;
+_compTyped.virtual = true;
+_compTyped.scroll = { x: 1200, y: 400 };
+void _compTyped;
+
+// BoostTableProps 别名可独立使用
+const _typedProps: BoostTableProps<UserRecord> = _props1;
+void _typedProps;
+
+// 全局注册能力：Vue.use(BoostTable) 与 install 类型
+const _installFn: typeof BoostTable.install = BoostTable.install;
+void _installFn;

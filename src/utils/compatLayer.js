@@ -3,9 +3,11 @@
  *
  * 处理 B 级适配兼容项：
  * 1. customRender → render（字段名变更，签名一致）
- * 2. column.slots = { customRender: 'slotName' } → 从 scopedSlots 获取函数作为 render
+ * 2. column.scopedSlots = { customRender: 'slotName' } → 从 scopedSlots 获取函数作为 render
+ * 3. column.slots = { customRender: 'slotName' } → 兼容早期迁移配置
  *
- * 优先级：column.render > column.customRender > column.slots.customRender（scopedSlots[slotName]）
+ * 优先级：column.render > column.customRender
+ * > column.scopedSlots.customRender > column.slots.customRender
  *
  * 注意：scopedSlots → #bodyCell 是模板语法变更，无法通过 JS 自动适配，需业务侧手动改写。
  */
@@ -24,9 +26,21 @@ export function resolveColumnRender(col, scopedSlots) {
   if (typeof col.render === 'function') return col.render;
   // 2. customRender 兼容（antd-vue 1.x 字段名变更）
   if (typeof col.customRender === 'function') return col.customRender;
-  // 3. slots.customRender 兼容（antd-vue 1.x slot 配置方式）
-  if (col.slots && typeof col.slots.customRender === 'string' && scopedSlots) {
-    const slotFn = scopedSlots[col.slots.customRender];
+  // 3. scopedSlots.customRender 兼容（antd-vue 1.x 标准列配置）
+  const scopedSlotName = col.scopedSlots
+    && typeof col.scopedSlots.customRender === 'string'
+    ? col.scopedSlots.customRender
+    : undefined;
+  if (scopedSlotName && scopedSlots) {
+    const slotFn = scopedSlots[scopedSlotName];
+    if (typeof slotFn === 'function') return slotFn;
+  }
+  // 4. slots.customRender 保留兼容（早期 BoostTable 迁移文档曾推荐）
+  const legacySlotName = col.slots && typeof col.slots.customRender === 'string'
+    ? col.slots.customRender
+    : undefined;
+  if (legacySlotName && scopedSlots) {
+    const slotFn = scopedSlots[legacySlotName];
     if (typeof slotFn === 'function') return slotFn;
   }
   return undefined;

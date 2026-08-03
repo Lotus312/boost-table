@@ -57,6 +57,12 @@ export type LegacyCellRenderProps<T = Record<string, any>> =
   Omit<CellRenderProps<T>, 'h'>;
 
 export interface ColumnSlots {
+  title?: string;
+  customRender?: string;
+  [slotName: string]: string | undefined;
+}
+
+export interface ColumnScopedSlots {
   customRender?: string;
   [slotName: string]: string | undefined;
 }
@@ -66,8 +72,8 @@ export interface ColumnSlots {
 // ============================================================
 
 export interface ColumnType<T = Record<string, any>> {
-  /** 列头显示文字 */
-  title?: string;
+  /** 列头内容，可通过 slots.title 映射到 antd-vue 1.x 命名插槽 */
+  title?: string | number | VNode | VNode[] | ((props: { column: ColumnType<T>; h: CreateElement }) => RenderResult);
   /** 列数据在数据项中对应的路径 */
   dataIndex: string;
   /** Vue 列唯一标识，未设置时取 dataIndex */
@@ -110,8 +116,10 @@ export interface ColumnType<T = Record<string, any>> {
   render?: (props: CellRenderProps<T>) => RenderResult;
   /** antd-vue 1.x 兼容字段，由迁移兼容层转调为 render */
   customRender?: (props: LegacyCellRenderProps<T>) => RenderResult;
-  /** antd-vue 1.x 列插槽映射，customRender 指向旧作用域插槽名 */
+  /** antd-vue 1.x 普通列插槽映射，title 指向列标题插槽名 */
   slots?: ColumnSlots;
+  /** antd-vue 1.x 作用域列插槽映射，customRender 指向单元格插槽名 */
+  scopedSlots?: ColumnScopedSlots;
 }
 
 // ============================================================
@@ -360,17 +368,39 @@ export interface TableInstance<T = Record<string, any>> {
 // ============================================================
 
 /**
- * BoostTable 组件实例类型，包含所有实例方法。
+ * BoostTable 组件 props 类型别名。
+ * 业务侧定义配置对象时可使用：`const props = {} as BoostTableProps<UserRecord>`
+ */
+export type BoostTableProps<T = Record<string, any>> = TableProps<T>;
+
+/**
+ * BoostTable 组件实例类型，包含 props 与所有实例方法。
  * 使用方式：`const table = this.$refs.tableRef as BoostTableComponent`
  */
-export type BoostTableComponent<T = Record<string, any>> = Vue & TableInstance<T>;
+export type BoostTableComponent<T = Record<string, any>> = Vue & TableProps<T> & TableInstance<T>;
 
 /**
  * BoostTable 组件
  *
  * 使用方式：
- * 当前声明组件构造函数与实例方法；插件 install 能力将在迁移兼容层完成后补充。
+ * - 局部注册：`components: { BoostTable }`
+ * - 全局注册：`Vue.use(BoostTable)`
  */
-declare const BoostTable: VueConstructor<BoostTableComponent>;
+declare const BoostTable: VueConstructor<BoostTableComponent> & {
+  /** Vue.use(BoostTable) 全局注册，可通过 <boost-table> 使用 */
+  install(Vue: VueConstructor<Vue>): void;
+};
 
 export default BoostTable;
+
+// ============================================================
+// 全局组件类型声明（Vue 2.7 + Volar/vue-tsc 模板属性提示）
+// ============================================================
+// 声明后，业务项目模板中 <boost-table :columns="..."> 可获得
+// props 补全与类型校验（需业务项目使用 Vue 2.7 + Volar）。
+
+declare module 'vue' {
+  export interface GlobalComponents {
+    BoostTable: typeof BoostTable;
+  }
+}

@@ -134,7 +134,7 @@
   <!-- ========== 顶部导航 ========== -->
   <header class="header">
     <div class="header-logo">Boost<span class="accent">Table</span></div>
-    <span class="header-version">v0.1.0</span>
+    <span class="header-version">v0.1.2</span>
     <div class="header-search">
       <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="searchInput" placeholder="搜索文档..." oninput="filterMenu()">
@@ -200,7 +200,7 @@
             <li><strong>行选择</strong>：Checkbox/Radio，跨页选择，<code>Set&lt;Key&gt;</code> 非响应式状态</li>
             <li><strong>分页</strong>：client/server/兼容推断三种模式</li>
             <li><strong>Summary 总计行</strong>：普通模式 <code>&lt;tfoot&gt;</code>，虚拟模式独立 Grid 对齐</li>
-            <li><strong>迁移兼容</strong>：自动适配 antd-vue 1.x <code>customRender</code> 旧 API</li>
+            <li><strong>迁移兼容</strong>：自动适配 antd-vue 1.x <code>customRender</code>、<code>slots.title</code> 与 <code>scopedSlots.customRender</code></li>
             <li><strong>TypeScript</strong>：完整 <code>.d.ts</code> 类型声明，泛型 <code>&lt;T&gt;</code></li>
           </ul>
 
@@ -383,6 +383,8 @@ yarn add boost-table</pre>
               <tr><td class="col-name">onFilter</td><td>本地过滤函数</td><td class="col-type">Function(value, record)</td><td class="col-default">-</td></tr>
               <tr><td class="col-name">render</td><td>自定义渲染（统一签名）<span class="badge badge-new">推荐</span></td><td class="col-type">Function({ text, record, index, column })</td><td class="col-default">-</td></tr>
               <tr><td class="col-name">customRender</td><td>antd-vue 1.x 兼容字段<span class="badge badge-b">自动兼容</span></td><td class="col-type">Function({ text, record, index, column })</td><td class="col-default">-</td></tr>
+              <tr><td class="col-name">slots.title</td><td>antd-vue 1.x 命名表头插槽<span class="badge badge-b">自动兼容</span></td><td class="col-type">string</td><td class="col-default">-</td></tr>
+              <tr><td class="col-name">scopedSlots.customRender</td><td>antd-vue 1.x 作用域单元格插槽<span class="badge badge-b">自动兼容</span></td><td class="col-type">string</td><td class="col-default">-</td></tr>
               <tr><td class="col-name">ellipsis</td><td>超宽省略</td><td class="col-type">boolean | { showTitle?: boolean }</td><td class="col-default">false</td></tr>
               <tr><td class="col-name">className</td><td>列样式类名</td><td class="col-type">string</td><td class="col-default">-</td></tr>
               <tr><td class="col-name">colSpan</td><td>列跨行/列</td><td class="col-type">number</td><td class="col-default">-</td></tr>
@@ -392,7 +394,7 @@ yarn add boost-table</pre>
 
           <div class="alert alert-info">
             <div class="alert-title">渲染优先级</div>
-            <code>bodyCell 插槽 &gt; column.render &gt; column.customRender &gt; column.slots.customRender</code>
+            <code>bodyCell 插槽 &gt; column.render &gt; column.customRender &gt; column.scopedSlots.customRender &gt; column.slots.customRender</code>
           </div>
         </section>
 
@@ -813,12 +815,14 @@ yarn add boost-table</pre>
           <h3>自动兼容（无需改业务代码）<span class="badge badge-b">B 级</span></h3>
           <ul>
             <li><code>customRender → render</code>：兼容层自动转换字段名</li>
-            <li><code>column.slots.customRender → render</code>：从 scopedSlots 获取函数</li>
+            <li><code>column.scopedSlots.customRender → render</code>：从作用域插槽获取函数</li>
+            <li><code>column.slots.title</code>：表头 VNode 直接渲染，不再触发 JSON 循环序列化</li>
+            <li><code>column.slots.customRender</code>：保留早期 BoostTable 迁移配置兼容</li>
           </ul>
 
           <h3>手动适配<span class="badge badge-b">B 级</span></h3>
           <ul>
-            <li><code>scopedSlots / slot-scope → #bodyCell</code>：模板语法变更，需手动改写</li>
+            <li>新业务建议使用 <code>#bodyCell</code>/<code>#headerCell</code>；存量列插槽可保持原配置</li>
             <li>CSS 类名前缀：<code>.ant-table-* → .boost-table-*</code></li>
             <li>主题变量前缀：<code>@ant-table-* → @boost-table-*</code></li>
           </ul>

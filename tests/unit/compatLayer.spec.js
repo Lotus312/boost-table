@@ -3,9 +3,9 @@
  *
  * 覆盖 antd-vue 1.x → boost-table 的列配置适配：
  * 1. customRender → render（字段名变更，签名一致）
- * 2. column.slots = { customRender: 'slotName' } → 从 scopedSlots 获取函数作为 render
- * 3. 同时存在 customRender 和 render 时，render 优先
- * 4. 无 customRender 且无 slots.customRender 时保持原样
+ * 2. column.scopedSlots = { customRender: 'slotName' } → 从 scopedSlots 获取函数作为 render
+ * 3. column.slots.customRender 保留早期 BoostTable 配置兼容
+ * 4. 同时存在 customRender 和 render 时，render 优先
  */
 import { describe, it, expect } from 'vitest';
 import { normalizeColumn, normalizeColumns } from '../../src/utils/compatLayer';
@@ -51,6 +51,47 @@ describe('compatLayer', () => {
       expect(result.width).toBe(200);
       expect(result.fixed).toBe('left');
       expect(result.render).toBe(customRender);
+    });
+  });
+
+  // ============================================================
+  // normalizeColumn: column.scopedSlots.customRender → render
+  // ============================================================
+  describe('normalizeColumn - scopedSlots.customRender 兼容', () => {
+    it('按 antd-vue 1.x 标准字段从作用域插槽获取 render', () => {
+      const slotFn = ({ text }) => `scoped-${text}`;
+      const col = {
+        dataIndex: 'name',
+        scopedSlots: { customRender: 'nameSlot' },
+      };
+      const result = normalizeColumn(col, { nameSlot: slotFn });
+      expect(result.render).toBe(slotFn);
+    });
+
+    it('scopedSlots.customRender 优先于早期 slots.customRender', () => {
+      const scopedSlotFn = () => 'scoped';
+      const legacySlotFn = () => 'legacy';
+      const col = {
+        dataIndex: 'name',
+        scopedSlots: { customRender: 'scopedSlot' },
+        slots: { customRender: 'legacySlot' },
+      };
+      const result = normalizeColumn(col, {
+        scopedSlot: scopedSlotFn,
+        legacySlot: legacySlotFn,
+      });
+      expect(result.render).toBe(scopedSlotFn);
+    });
+
+    it('标准作用域插槽缺失时继续尝试早期映射', () => {
+      const legacySlotFn = () => 'legacy';
+      const col = {
+        dataIndex: 'name',
+        scopedSlots: { customRender: 'missingSlot' },
+        slots: { customRender: 'legacySlot' },
+      };
+      const result = normalizeColumn(col, { legacySlot: legacySlotFn });
+      expect(result.render).toBe(legacySlotFn);
     });
   });
 

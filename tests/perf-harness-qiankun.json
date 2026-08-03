@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-08-03T08:50:21.932Z",
+  "finishedAt": "2026-08-03T08:50:27.680Z",
+  "mode": "qiankun",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "devicePixelRatio": 1
+  },
+  "thresholds": {
+    "normalInteractionP95Ms": 50,
+    "virtualUpdateP95Ms": 10,
+    "longTaskMinMs": 50,
+    "blankFrames": 0,
+    "virtualDomNodes": 300,
+    "fixedColumnDeltaPx": 1
+  },
+  "normalSelection": {
+    "scenarioReady": {
+      "vueCommitMs": 21.5,
+      "totalReadyMs": 46.4
+    },
+    "rowSelection": {
+      "samples": 30,
+      "p50Ms": 16.6,
+      "p95Ms": 17.6,
+      "maxMs": 17.6
+    },
+    "selectAll": {
+      "samples": 6,
+      "p50Ms": 16.6,
+      "p95Ms": 17.6,
+      "maxMs": 17.6
+    },
+    "domNodes": 1127,
+    "longTasks": [],
+    "pass": true
+  },
+  "normalPagination": {
+    "scenarioReady": {
+      "vueCommitMs": 5.9,
+      "totalReadyMs": 49.4
+    },
+    "pageChange": {
+      "samples": 20,
+      "p50Ms": 16.6,
+      "p95Ms": 16.8,
+      "maxMs": 17.1
+    },
+    "domNodes": 151,
+    "longTasks": [],
+    "pass": true
+  },
+  "virtual": {
+    "rows": 10000,
+    "immutableData": true,
+    "scenarioReady": {
+      "vueCommitMs": 10.5,
+      "totalReadyMs": 49.5
+    },
+    "updateCost": {
+      "samples": 180,
+      "p50Ms": 1.9,
+      "p95Ms": 3.9,
+      "maxMs": 4.3
+    },
+    "scrollToFrame": {
+      "samples": 180,
+      "p50Ms": 16.6,
+      "p95Ms": 19,
+      "maxMs": 22.9
+    },
+    "blankFrames": 0,
+    "blankSamples": [],
+    "domNodes": 290,
+    "fixedColumnsMaxDeltaPx": 0,
+    "summaryAligned": true,
+    "hiddenRestore": {
+      "scrollTopDelta": 0,
+      "scrollLeftDelta": 0,
+      "selectionPreserved": true,
+      "pass": true
+    },
+    "longTasks": [],
+    "pass": true
+  },
+  "pass": true
+}

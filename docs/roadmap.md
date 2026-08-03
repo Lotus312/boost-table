@@ -5,7 +5,7 @@
 
 ## 现状（已具备）
 
-虚拟滚动（10,000 行 p95 ≤ 3.4ms、DOM ~200）、固定列（sticky 同步滚动）、双渲染器（`<table>` / CSS Grid）、分页（client/server/兼容推断）、单列排序、多列筛选（含 `filterDropdown` 自定义面板）、Checkbox/Radio 行选择（跨页保留）、树形数据、受控/非受控展开、`expandedRowRender`、Summary（`<tfoot>` / 独立 Grid）、ellipsis+tooltip、空数据态、loading、bordered、size、locale、表头分组 `children`、antd-vue 1.x 兼容层（`customRender` / `slots.customRender`）、12 个实例方法、TypeScript `.d.ts`、611+ 单测、lib 构建（ESM+UMD+CSS）。
+虚拟滚动（10,000 行 p95 ≤ 3.4ms、DOM ~200）、固定列（sticky 同步滚动）、双渲染器（`<table>` / CSS Grid）、分页（client/server/兼容推断）、单列排序、多列筛选（含 `filterDropdown` 自定义面板）、Checkbox/Radio 行选择（跨页保留）、树形数据、受控/非受控展开、`expandedRowRender`、Summary（`<tfoot>` / 独立 Grid）、ellipsis+tooltip、空数据态、loading、bordered、size、locale、表头分组 `children`、antd-vue 1.x 兼容层（`customRender` / `scopedSlots.customRender` / `slots.title`）、12 个实例方法、TypeScript `.d.ts`、619+ 单测、lib 构建（ESM+UMD+CSS）。
 
 ## 对标差距总览
 

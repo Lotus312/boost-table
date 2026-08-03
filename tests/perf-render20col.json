@@ -1,0 +1,38 @@
+{
+  "scenario": "virtual-render-20col",
+  "rows": 10000,
+  "immutableData": true,
+  "scenarioReady": {
+    "vueCommitMs": 17.4,
+    "totalReadyMs": 51.6
+  },
+  "updateCost": {
+    "samples": 180,
+    "p50Ms": 6.1,
+    "p95Ms": 6.8,
+    "maxMs": 7.9
+  },
+  "scrollToFrame": {
+    "samples": 180,
+    "p50Ms": 16.7,
+    "p95Ms": 18.1,
+    "maxMs": 22.4
+  },
+  "blankFrames": 0,
+  "blankSamples": [],
+  "domNodes": 1190,
+  "domThreshold": 1200,
+  "fixedColumnsMaxDeltaPx": 0,
+  "summaryAligned": true,
+  "hiddenRestore": {
+    "scrollTopDelta": 0,
+    "scrollLeftDelta": 0,
+    "selectionPreserved": true,
+    "pass": true
+  },
+  "longTasks": [],
+  "pass": true,
+  "mode": "standalone",
+  "startedAt": "2026-08-03T09:50:03.257Z",
+  "finishedAt": "2026-08-03T09:50:08.608Z"
+}

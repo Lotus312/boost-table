@@ -39,6 +39,7 @@
         :immutable-data="isVirtual"
         :summary="activeSummary"
         @update:current="current = $event"
+        @change="onTableChange"
       />
     </section>
 
@@ -55,17 +56,69 @@ const VIRTUAL_ROW_COUNT = 10000
 const SAMPLE_COUNT = 180
 
 function createRows(count, freeze = false) {
+  const now = Date.now();
+  const departments = ['finance', 'tech', 'ops', 'hr'];
+  const levels = ['high', 'mid', 'low'];
+  const risks = ['high', 'mid', 'low'];
   const rows = Array.from({ length: count }, (_, index) => {
     const row = {
-      id: `row-${index + 1}`,
+      id: index + 1,
       name: `资金账户 ${String(index + 1).padStart(5, '0')}`,
       age: 20 + (index % 40),
       address: `上海市浦东新区财资路 ${index + 1} 号`,
-      amount: (index + 1) * 137.25
-    }
-    return freeze ? Object.freeze(row) : row
-  })
-  return freeze ? Object.freeze(rows) : rows
+      type: ['A', 'B', 'C'][index % 3],
+      amount: Math.round((index + 1) * 137.25 * 100) / 100,
+      status: index % 2 ? '启用' : '停用',
+      createTime: new Date(now - index * 86400000).toISOString(),
+      updateTime: new Date(now - index * 3600000).toISOString(),
+      rate: (index % 500) / 100,
+      ratio: index % 100,
+      remark: `备注文本-${index}-含特殊字符!#$%^&*()`,
+      owner: `负责人${index % 50}`,
+      department: departments[index % 4],
+      level: levels[index % 3],
+      tags: ['重要', '待办', '已完成', '紧急'].slice(0, (index % 4) + 1).join(','),
+      description: `这是一段用于展示摘要截断的长描述文本，编号 ${index}，包含一些额外的说明信息。`,
+      riskLevel: risks[index % 3],
+      lastTransAmount: index % 3 === 0 ? -((index % 9999) + 100) : (index % 99999) + 100,
+      transCount: index % 5000,
+      balance: Math.round((index % 999999) * 1.37 * 100) / 100,
+    };
+    return freeze ? Object.freeze(row) : row;
+  });
+  return freeze ? Object.freeze(rows) : rows;
+}
+
+/**
+ * 20 列全 JSX/render 自定义渲染（模拟真实业务复杂度）
+ * 复杂度分层：
+ *   - 轻量（字符串拼接/补零/截断）：6 列
+ *   - 中等（toLocaleString/条件分支/映射/百分比）：8 列
+ *   - 重量（Date 解析格式化/正则清洗/VNode 数组）：6 列
+ */
+function createRenderColumns() {
+  return [
+    { title: '序号', dataIndex: 'id', width: 90, fixed: 'left', render: ({ text }) => `#${String(text).padStart(6, '0')}` },
+    { title: '账户名称', dataIndex: 'name', width: 180, render: ({ text }) => `🏦 ${text}` },
+    { title: '类型', dataIndex: 'type', width: 100, render: ({ text, h }) => h('span', { class: `type-${String(text).toLowerCase()}` }, text) },
+    { title: '金额', dataIndex: 'amount', width: 140, align: 'right', render: ({ text }) => `¥${Number(text).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}` },
+    { title: '状态', dataIndex: 'status', width: 100, render: ({ text, h }) => (text === '启用' ? h('span', { class: 'status-on' }, '● 启用') : h('span', { class: 'status-off' }, '○ 停用')) },
+    { title: '创建日期', dataIndex: 'createTime', width: 140, render: ({ text }) => { const d = new Date(text); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } },
+    { title: '更新时间', dataIndex: 'updateTime', width: 130, render: ({ text }) => { const d = new Date(text); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`; } },
+    { title: '利率', dataIndex: 'rate', width: 100, align: 'right', render: ({ text }) => `${Number(text).toFixed(2)}%` },
+    { title: '占比', dataIndex: 'ratio', width: 100, align: 'right', render: ({ text, record }) => `${(((text || 0) / Math.max(1, record.amount || 1)) * 100).toFixed(1)}%` },
+    { title: '备注', dataIndex: 'remark', width: 200, render: ({ text }) => String(text).replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, ' ').trim() },
+    { title: '负责人', dataIndex: 'owner', width: 100, render: ({ text }) => String(text).slice(0, 8) },
+    { title: '所属部门', dataIndex: 'department', width: 120, render: ({ text }) => ({ finance: '财务部', tech: '技术部', ops: '运营部', hr: '人力部' }[text] || '其他') },
+    { title: '重要级', dataIndex: 'level', width: 100, render: ({ text, h }) => { const m = { high: ['高', 'lv-high'], mid: ['中', 'lv-mid'], low: ['低', 'lv-low'] }[text] || [text, '']; return h('span', { class: m[1] }, m[0]); } },
+    { title: '标签', dataIndex: 'tags', width: 160, render: ({ text, h }) => String(text).split(',').map((t) => h('span', { class: 'tag-chip' }, t)) },
+    { title: '摘要', dataIndex: 'description', width: 160, render: ({ text }) => { const cleaned = String(text).replace(/\s+/g, ' '); return cleaned.length > 12 ? `${cleaned.slice(0, 12)}…` : cleaned; } },
+    { title: '风险等级', dataIndex: 'riskLevel', width: 120, render: ({ text }) => (text === 'high' ? '🔴 高' : text === 'mid' ? '🟡 中' : '🟢 低') },
+    { title: '上笔金额', dataIndex: 'lastTransAmount', width: 140, align: 'right', render: ({ text }) => { const v = Number(text); return v < 0 ? `-¥${Math.abs(v).toLocaleString('zh-CN')}` : `¥${v.toLocaleString('zh-CN')}`; } },
+    { title: '交易笔数', dataIndex: 'transCount', width: 110, align: 'right', render: ({ text }) => `${Number(text).toLocaleString('zh-CN')} 笔` },
+    { title: '可用余额', dataIndex: 'balance', width: 140, align: 'right', render: ({ text }) => `¥${Number(text).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+    { title: '操作', dataIndex: 'action', width: 140, fixed: 'right', render: ({ h }) => [h('a', { class: 'link', on: { click: () => {} } }, '编辑'), h('span', ' '), h('a', { class: 'link', on: { click: () => {} } }, '删除')] },
+  ];
 }
 
 function percentile(values, percentileValue) {
@@ -120,11 +173,16 @@ export default {
       running: false,
       status: 'INITIALIZING',
       result: null,
-      longTasks: []
+      longTasks: [],
+      // 模拟真实业务：change 事件返回的全量 currentDataSource（响应式写入）
+      _changeCurrentDataSource: null
     }
   },
   computed: {
     columns() {
+      if (this.scenario === 'virtual-render-20col' || this.scenario === 'normal-render-20col-pagination') {
+        return createRenderColumns();
+      }
       return [
         { title: '账户名称', dataIndex: 'name', key: 'name', width: 180, fixed: 'left' },
         { title: '账龄', dataIndex: 'age', key: 'age', width: 100 },
@@ -141,29 +199,48 @@ export default {
       ]
     },
     isVirtual() {
-      return this.scenario === 'virtual-frozen-10000'
+      return (
+        this.scenario === 'virtual-frozen-10000' ||
+        this.scenario === 'virtual-render-20col' ||
+        this.scenario === 'normal-render-20col-pagination'
+      )
     },
     activeData() {
+      if (this.scenario === 'normal-render-20col-pagination') return this._render20colRows
       return this.isVirtual ? this._virtualRows : this._normalRows
     },
     activeSummary() {
+      if (this.scenario === 'normal-render-20col-pagination') return false
       return {
         name: '合计',
         amount: this.isVirtual ? '10,000 行' : '100 行'
       }
     },
     activeScroll() {
+      if (this.scenario === 'virtual-render-20col') return { x: 2700, y: 500 }
+      if (this.scenario === 'normal-render-20col-pagination') return { x: 2700, y: 500 }
       return this.isVirtual ? { x: 820, y: 500 } : { x: 820 }
     },
     activePagination() {
-      if (this.scenario !== 'normal-pagination-100') return false
-      return {
-        mode: 'client',
-        current: this.current,
-        pageSize: 10,
-        total: this._normalRows.length,
-        showSizeChanger: false
+      if (this.scenario === 'normal-pagination-100') {
+        return {
+          mode: 'client',
+          current: this.current,
+          pageSize: 10,
+          total: this._normalRows.length,
+          showSizeChanger: false
+        }
       }
+      if (this.scenario === 'normal-render-20col-pagination') {
+        return {
+          mode: 'client',
+          current: this.current,
+          pageSize: 500,
+          total: this._render20colRows.length,
+          showSizeChanger: false
+        }
+      }
+      return false
     },
     rowSelection() {
       return this._rowSelection
@@ -175,6 +252,8 @@ export default {
   created() {
     this._normalRows = createRows(100)
     this._virtualRows = createRows(VIRTUAL_ROW_COUNT, true)
+    // 20 列分页场景：1000 行、不 freeze（贴近真实业务未冻结数据的写法）
+    this._render20colRows = createRows(1000, false)
     this._rowSelection = {
       type: 'checkbox',
       fixed: true,
@@ -189,6 +268,8 @@ export default {
     const api = {
       version: 1,
       runGate: () => this.runGate(),
+      runVirtualRender20Col: () => this.runVirtualRender20Col(),
+      runNormalRender20ColPagination: () => this.runNormalRender20ColPagination(),
       getResult: () => this.result,
       getStatus: () => this.status,
       setScenario: scenario => this.switchScenario(scenario)
@@ -229,7 +310,7 @@ export default {
       return this.longTasks.filter(task => task.startTime >= this._longTaskStart)
     },
     async switchScenario(scenario) {
-      const allowed = ['normal-100', 'normal-pagination-100', 'virtual-frozen-10000']
+      const allowed = ['normal-100', 'normal-pagination-100', 'virtual-frozen-10000', 'virtual-render-20col', 'normal-render-20col-pagination']
       if (!allowed.includes(scenario)) throw new Error(`未知性能场景：${scenario}`)
       const start = performance.now()
       this.scenario = scenario
@@ -470,8 +551,8 @@ export default {
           Boolean(selectedCheckbox)
       }
     },
-    async runVirtual() {
-      const scenarioReady = await this.switchScenario('virtual-frozen-10000')
+    async measureVirtualScenario(scenario) {
+      const scenarioReady = await this.switchScenario(scenario)
       // AC-3 约束的是滚动过程；场景切换和首次挂载单独记录，不混入滚动 Long Task。
       await delay(0)
       this.resetLongTasks()
@@ -511,7 +592,10 @@ export default {
       const longTasks = this.currentLongTasks()
       const scrollToFrame = this.summarizeDurations(scrollToFrameDurations)
       const domNodes = this.getDomNodeCount()
+      // DOM 阈值按列数缩放：4 列场景 300，20 列场景 ~1200（可见行 × 列 + 表头 + 固定列副本）
+      const domThreshold = Math.max(300, this.columns.length * 60)
       return {
+        scenario,
         rows: VIRTUAL_ROW_COUNT,
         immutableData: true,
         scenarioReady,
@@ -520,6 +604,7 @@ export default {
         blankFrames: blankSamples.length,
         blankSamples,
         domNodes,
+        domThreshold,
         fixedColumnsMaxDeltaPx,
         summaryAligned,
         hiddenRestore,
@@ -527,12 +612,82 @@ export default {
         pass:
           updateCost.p95Ms <= 10 &&
           blankSamples.length === 0 &&
-          domNodes < 300 &&
+          domNodes < domThreshold &&
           fixedColumnsMaxDeltaPx <= 1 &&
           summaryAligned &&
           hiddenRestore.pass &&
           longTasks.length === 0
       }
+    },
+    async runVirtual() {
+      return this.measureVirtualScenario('virtual-frozen-10000')
+    },
+    async runVirtualRender20Col() {
+      const startedAt = new Date().toISOString()
+      const result = await this.measureVirtualScenario('virtual-render-20col')
+      result.mode = this.embedded ? 'qiankun' : 'standalone'
+      result.startedAt = startedAt
+      result.finishedAt = new Date().toISOString()
+      this.result = result
+      return result
+    },
+    // 模拟真实业务：change 事件返回的全量 currentDataSource 写入响应式数据
+    onTableChange(pagination, filters, sorter, extra) {
+      this._changeCurrentDataSource = extra && extra.currentDataSource
+    },
+    async runNormalRender20ColPagination() {
+      const startedAt = new Date().toISOString()
+      const scenarioReady = await this.switchScenario('normal-render-20col-pagination')
+      // 预热 2 次翻页，排除首次挂载/缓存冷启动
+      for (let index = 0; index < 2; index += 1) {
+        const next = this.getTableRoot().querySelector('.boost-pagination__next')
+        if (next) await this.measureClick(next)
+      }
+      this.current = 1
+      await this.$nextTick()
+      await nextFrame()
+      this.resetLongTasks()
+      const durations = []
+      for (let index = 0; index < 30; index += 1) {
+        const next = this.getTableRoot().querySelector('.boost-pagination__next')
+        if (!next) break
+        if (this.current >= 2) {
+          this.current = 1
+          await this.$nextTick()
+          await nextFrame()
+        }
+        durations.push(await this.measureClick(next))
+      }
+      const pageChange = this.summarizeDurations(durations)
+      const selectAllDurations = []
+      const selectAll = this.getTableRoot().querySelector(
+        '.boost-table-content thead .boost-table-cell--selection input[type="checkbox"]'
+      )
+      if (selectAll) {
+        for (let index = 0; index < 5; index += 1) {
+          selectAllDurations.push(await this.measureClick(selectAll))
+        }
+      }
+      const longTasks = this.currentLongTasks()
+      const result = {
+        scenario: 'normal-render-20col-pagination',
+        mode: this.embedded ? 'qiankun' : 'standalone',
+        rows: this._render20colRows.length,
+        pageSize: 500,
+        scenarioReady,
+        pageChange,
+        selectAll: this.summarizeDurations(selectAllDurations),
+        domNodes: this.getDomNodeCount(),
+        changePayloadRows: this._changeCurrentDataSource
+          ? this._changeCurrentDataSource.length
+          : 0,
+        longTasks,
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        pass: pageChange.p95Ms <= 50 && longTasks.length === 0
+      }
+      this.result = result
+      return result
     },
     async runGate() {
       if (this.running) return this.result
@@ -659,4 +814,25 @@ export default {
   font: 12px/1.55 SFMono-Regular, Consolas, monospace;
   white-space: pre-wrap;
 }
+</style>
+
+<style>
+/* 20 列 render 场景的标签样式（render 生成的 VNode 不带 scoped 属性，需非 scoped） */
+.type-a { color: #1677ff; }
+.type-b { color: #13c2c2; }
+.type-c { color: #722ed1; }
+.status-on { color: #52c41a; font-weight: 600; }
+.status-off { color: #999; }
+.lv-high { color: #ff4d4f; }
+.lv-mid { color: #faad14; }
+.lv-low { color: #52c41a; }
+.tag-chip {
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: #1677ff;
+  background: rgba(22, 119, 255, 0.12);
+  font-size: 12px;
+}
+.link { color: #1677ff; cursor: pointer; margin-right: 8px; }
 </style>

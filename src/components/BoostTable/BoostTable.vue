@@ -22,7 +22,7 @@
     <div
       v-if="useVirtual"
       class="boost-table-scroll-shell"
-      :style="scrollShellStyle"
+      :style="getScrollShellStyle()"
     >
       <div
         ref="scrollRef"
@@ -63,7 +63,12 @@
             <span v-if="headerCellSlot" class="boost-table-column-title">
                 <SlotFnRenderer :fn="headerCellSlot" :scope="{ title: col.title, column: col }" />
               </span>
-              <span v-else class="boost-table-column-title">{{ col.title }}</span>
+              <boost-column-title
+                v-else
+                :column="col"
+                :scoped-slots="$scopedSlots"
+                :normal-slots="$slots"
+              />
             <span class="boost-table-column-sorter">
               <boost-sorter-icon
                 :active="isSortColumn(col)"
@@ -74,7 +79,12 @@
           <span v-else-if="headerCellSlot" class="boost-table-column-title">
                 <SlotFnRenderer :fn="headerCellSlot" :scope="{ title: col.title, column: col }" />
               </span>
-              <span v-else class="boost-table-column-title">{{ col.title }}</span>
+              <boost-column-title
+                v-else
+                :column="col"
+                :scoped-slots="$scopedSlots"
+                :normal-slots="$slots"
+              />
           <boost-filter-dropdown
             v-if="hasFilter(col)"
             :column="col"
@@ -150,7 +160,7 @@
       >
         <div
           class="boost-table-horizontal-scrollbar__spacer"
-          :style="horizontalScrollbarSpacerStyle"
+          :style="getHorizontalScrollbarSpacerStyle()"
         />
       </div>
       <div
@@ -161,7 +171,7 @@
       >
         <div
           class="boost-table-vertical-scrollbar__spacer"
-          :style="verticalScrollbarSpacerStyle"
+          :style="getVerticalScrollbarSpacerStyle()"
         />
       </div>
       <div
@@ -197,7 +207,7 @@
     </div>
 
     <!-- 普通渲染器：语义化 <table> -->
-    <div v-if="!useVirtual" class="boost-table-scroll-shell" :style="scrollShellStyle">
+    <div v-if="!useVirtual" class="boost-table-scroll-shell" :style="getScrollShellStyle()">
       <div
         ref="scrollRef"
         class="boost-table-scroll-wrapper"
@@ -231,7 +241,12 @@
               <span v-if="headerCellSlot" class="boost-table-column-title">
                 <SlotFnRenderer :fn="headerCellSlot" :scope="{ title: col.title, column: col }" />
               </span>
-              <span v-else class="boost-table-column-title">{{ col.title }}</span>
+              <boost-column-title
+                v-else
+                :column="col"
+                :scoped-slots="$scopedSlots"
+                :normal-slots="$slots"
+              />
               <span class="boost-table-column-sorter">
                 <boost-sorter-icon
                   :active="isSortColumn(col)"
@@ -242,7 +257,12 @@
             <span v-else-if="headerCellSlot" class="boost-table-column-title">
                 <SlotFnRenderer :fn="headerCellSlot" :scope="{ title: col.title, column: col }" />
               </span>
-              <span v-else class="boost-table-column-title">{{ col.title }}</span>
+              <boost-column-title
+                v-else
+                :column="col"
+                :scoped-slots="$scopedSlots"
+                :normal-slots="$slots"
+              />
             <boost-filter-dropdown
               v-if="hasFilter(col)"
               :column="col"
@@ -352,7 +372,7 @@
       >
         <div
           class="boost-table-horizontal-scrollbar__spacer"
-          :style="horizontalScrollbarSpacerStyle"
+          :style="getHorizontalScrollbarSpacerStyle()"
         />
       </div>
       <div
@@ -363,7 +383,7 @@
       >
         <div
           class="boost-table-vertical-scrollbar__spacer"
-          :style="verticalScrollbarSpacerStyle"
+          :style="getVerticalScrollbarSpacerStyle()"
         />
       </div>
       <div
@@ -475,6 +495,7 @@ import BoostExpandedRow from './BoostExpandedRow';
 import BoostTableSummary from './BoostTableSummary';
 import SlotFnRenderer from './SlotFnRenderer';
 import BoostSorterIcon from './BoostSorterIcon';
+import BoostColumnTitle from './BoostColumnTitle';
 import tableTooltip from '../../utils/tooltip';
 import { useTableSelection } from '../../composables/useTableSelection';
 import { useTablePagination } from '../../composables/useTablePagination';
@@ -491,6 +512,7 @@ export default {
     BoostTableSummary,
     SlotFnRenderer,
     BoostSorterIcon,
+    BoostColumnTitle,
   },
   props: {
     columns: { type: Array, default: () => [] },
@@ -526,9 +548,6 @@ export default {
     const initialSort = getDefaultSortOrder(this.columns || []);
     return {
       scrollTop: 0,
-      horizontalScrollbarContentWidth: 0,
-      verticalScrollbarContentHeight: 0,
-      verticalScrollbarTopOffset: 0,
       // 排序内部状态（受控模式下由 column.sortOrder 驱动）
       sSortColumn: initialSort.sortColumn,
       sSortOrder: initialSort.sortOrder || undefined,
@@ -736,36 +755,11 @@ export default {
         : 0;
       return Math.max(measuredWidth, configuredWidth);
     },
-    horizontalScrollbarSpacerStyle() {
-      const fallbackWidth = Math.max(
-        0,
-        this.tableContentWidth - this.fixedLeftWidth - this.fixedRightWidth,
-      );
-      return {
-        width: `${this.horizontalScrollbarContentWidth || fallbackWidth}px`,
-      };
-    },
-    verticalScrollbarSpacerStyle() {
-      return {
-        height: `${this.verticalScrollbarContentHeight || 1}px`,
-      };
-    },
     showLeftFixedShadow() {
       return Boolean(this.hasHorizontalScroll && this.lastFixedLeftKey);
     },
     showRightFixedShadow() {
       return Boolean(this.hasHorizontalScroll && this.firstFixedRightKey);
-    },
-    scrollShellStyle() {
-      return {
-        '--boost-fixed-left-width': `${this.fixedLeftWidth}px`,
-        '--boost-fixed-right-width': `${this.fixedRightWidth}px`,
-        '--boost-horizontal-scrollbar-height': this.hasHorizontalScroll ? `${SCROLLBAR_SIZE}px` : '0px',
-        '--boost-vertical-scrollbar-width': this.hasVerticalScroll ? `${SCROLLBAR_SIZE}px` : '0px',
-        '--boost-fixed-top-height': `${
-          this.verticalScrollbarTopOffset || this.fixedHeaderHeight
-        }px`,
-      };
     },
     // bodyCell 插槽函数（透传给 BoostTableCell）
     bodyCellSlot() {
@@ -773,7 +767,6 @@ export default {
     },
     // headerCell 插槽函数
     headerCellSlot() {
-      console.log('[BoostTable] headerCellSlot:', this.$scopedSlots.headerCell);
       return this.$scopedSlots.headerCell || null;
     },
     // emptyText 插槽函数（优先 scopedSlots，回退 $slots）
@@ -966,18 +959,23 @@ export default {
       });
       this._sentinel.observe(this.$refs.scrollRef);
     }
-    this.$nextTick(this.updateCustomScrollbarMetrics);
+    this.$nextTick(this.scheduleCustomScrollbarMetrics);
     if (typeof ResizeObserver !== 'undefined' && this.$refs.scrollRef) {
       this._scrollResizeObserver = new ResizeObserver(
-        this.updateCustomScrollbarMetrics,
+        this.scheduleCustomScrollbarMetrics,
       );
-      this._scrollResizeObserver.observe(this.$refs.scrollRef);
+      this._refreshScrollbarResizeTargets();
     }
     // 绑定 tooltip 事件委托
     this._bindTooltipEvents();
   },
   updated() {
-    this.updateCustomScrollbarMetrics();
+    // ResizeObserver 负责常规内容/容器尺寸变化。updated 只在渲染器
+    // 切换、DOM 目标被替换，或者旧内核无 ResizeObserver 时补一次测量。
+    const targetsChanged = this._refreshScrollbarResizeTargets();
+    if (!this._scrollResizeObserver || targetsChanged) {
+      this.scheduleCustomScrollbarMetrics();
+    }
   },
   beforeDestroy() {
     if (this._sentinel) this._sentinel.disconnect();
@@ -985,6 +983,14 @@ export default {
     if (this._scrollRafId) {
       cancelAnimationFrame(this._scrollRafId);
       this._scrollRafId = 0;
+    }
+    if (this._metricsRafId) {
+      cancelAnimationFrame(this._metricsRafId);
+      this._metricsRafId = 0;
+    }
+    if (this._metricsTimerId) {
+      clearTimeout(this._metricsTimerId);
+      this._metricsTimerId = 0;
     }
     // 解绑 tooltip 事件并隐藏
     this._unbindTooltipEvents();
@@ -1228,6 +1234,34 @@ export default {
         target.scrollTop = e.target.scrollTop;
       }
     },
+    getHorizontalScrollbarSpacerStyle() {
+      const fallbackWidth = Math.max(
+        0,
+        this.tableContentWidth - this.fixedLeftWidth - this.fixedRightWidth,
+      );
+      return {
+        width: `${this._measuredHorizontalScrollbarContentWidth
+          || fallbackWidth}px`,
+      };
+    },
+    getVerticalScrollbarSpacerStyle() {
+      return {
+        height: `${this._measuredVerticalScrollbarContentHeight
+          || 1}px`,
+      };
+    },
+    getScrollShellStyle() {
+      return {
+        '--boost-fixed-left-width': `${this.fixedLeftWidth}px`,
+        '--boost-fixed-right-width': `${this.fixedRightWidth}px`,
+        '--boost-horizontal-scrollbar-height': this.hasHorizontalScroll ? `${SCROLLBAR_SIZE}px` : '0px',
+        '--boost-vertical-scrollbar-width': this.hasVerticalScroll ? `${SCROLLBAR_SIZE}px` : '0px',
+        '--boost-fixed-top-height': `${
+          this._measuredVerticalScrollbarTopOffset
+          || this.fixedHeaderHeight
+        }px`,
+      };
+    },
     handleWheel(e) {
       if (!this.hasHorizontalScroll) return;
       const target = e.currentTarget;
@@ -1249,31 +1283,68 @@ export default {
       // Shift + 滚轮被明确解释为横向操作，避免同时触发纵向滚动。
       if (e.shiftKey && e.cancelable) e.preventDefault();
     },
+    _refreshScrollbarResizeTargets() {
+      if (!this._scrollResizeObserver || !this.$refs.scrollRef) return false;
+
+      const target = this.$refs.scrollRef;
+      const content = target.querySelector(
+        this.useVirtual ? '.boost-table-placeholder' : '.boost-table-content',
+      );
+      const header = this.showHeader
+        ? target.querySelector(this.useVirtual ? '.boost-table-header' : 'thead')
+        : null;
+      const nextTargets = [target, content, header].filter(Boolean);
+      const previousTargets = this._scrollResizeTargets || [];
+      const unchanged = nextTargets.length === previousTargets.length
+        && nextTargets.every((item, index) => item === previousTargets[index]);
+      if (unchanged) return false;
+
+      this._scrollResizeObserver.disconnect();
+      nextTargets.forEach(item => this._scrollResizeObserver.observe(item));
+      this._scrollResizeTargets = nextTargets;
+      return true;
+    },
+    scheduleCustomScrollbarMetrics() {
+      if (this._isBeingDestroyed || this._isDestroyed) return;
+      if (this._metricsRafId || this._metricsTimerId) return;
+
+      const run = () => {
+        this._metricsRafId = 0;
+        this._metricsTimerId = 0;
+        if (!this._isBeingDestroyed && !this._isDestroyed) {
+          this.updateCustomScrollbarMetrics();
+        }
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        this._metricsRafId = requestAnimationFrame(run);
+      } else {
+        this._metricsTimerId = setTimeout(run, 0);
+      }
+    },
     updateCustomScrollbarMetrics() {
       const target = this.$refs.scrollRef;
       if (!target) return;
 
       const horizontalScrollbar = this.$refs.horizontalScrollRef;
+      const verticalScrollbar = this.$refs.verticalScrollRef;
+      let horizontalWidth = 0;
+      let verticalHeight = 0;
+      let verticalTopOffset = 0;
+
+      // 先集中完成所有布局读取，再写 DOM，避免读写交错引发 layout thrashing。
       if (this.hasHorizontalScroll && horizontalScrollbar) {
         // 两个滚动容器的 viewport 宽度可能因边框相差 1~2px。
         // 以真实 maxScrollLeft 反推 spacer，保证左右两端能完全同步。
-        const width = horizontalScrollbar.clientWidth
+        horizontalWidth = horizontalScrollbar.clientWidth
           + Math.max(0, target.scrollWidth - target.clientWidth);
-        if (width > 0 && width !== this.horizontalScrollbarContentWidth) {
-          this.horizontalScrollbarContentWidth = width;
-        }
-        if (horizontalScrollbar.scrollLeft !== target.scrollLeft) {
-          horizontalScrollbar.scrollLeft = target.scrollLeft;
-        }
       }
 
-      const verticalScrollbar = this.$refs.verticalScrollRef;
       if (this.hasVerticalScroll && verticalScrollbar) {
         const shell = target.parentElement;
         const fixedHeader = this.showHeader
           ? target.querySelector(this.useVirtual ? '.boost-table-header' : 'thead')
           : null;
-        const topOffset = fixedHeader && shell
+        verticalTopOffset = fixedHeader && shell
           ? Math.max(
             0,
             Math.round(
@@ -1282,15 +1353,32 @@ export default {
             ),
           )
           : 0;
-        if (topOffset > 0 && topOffset !== this.verticalScrollbarTopOffset) {
-          this.verticalScrollbarTopOffset = topOffset;
-        }
-
-        const height = verticalScrollbar.clientHeight
+        verticalHeight = verticalScrollbar.clientHeight
           + Math.max(0, target.scrollHeight - target.clientHeight);
-        if (height > 0 && height !== this.verticalScrollbarContentHeight) {
-          this.verticalScrollbarContentHeight = height;
-        }
+      }
+
+      // 滚动条尺寸是派生的 DOM 度量，不参与业务渲染。直接更新对应
+      // spacer/CSS 变量，避免写回 Vue 响应式 data 导致整表再 patch 一次。
+      if (horizontalWidth > 0 && horizontalScrollbar.firstElementChild) {
+        this._measuredHorizontalScrollbarContentWidth = horizontalWidth;
+        horizontalScrollbar.firstElementChild.style.width = `${horizontalWidth}px`;
+      }
+      if (verticalHeight > 0 && verticalScrollbar.firstElementChild) {
+        this._measuredVerticalScrollbarContentHeight = verticalHeight;
+        verticalScrollbar.firstElementChild.style.height = `${verticalHeight}px`;
+      }
+      if (verticalTopOffset > 0 && target.parentElement) {
+        this._measuredVerticalScrollbarTopOffset = verticalTopOffset;
+        target.parentElement.style.setProperty(
+          '--boost-fixed-top-height',
+          `${verticalTopOffset}px`,
+        );
+      }
+
+      if (horizontalScrollbar && horizontalScrollbar.scrollLeft !== target.scrollLeft) {
+        horizontalScrollbar.scrollLeft = target.scrollLeft;
+      }
+      if (verticalScrollbar) {
         if (verticalScrollbar.scrollTop !== target.scrollTop) {
           verticalScrollbar.scrollTop = target.scrollTop;
         }

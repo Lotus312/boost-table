@@ -1,0 +1,28 @@
+{
+  "scenario": "normal-render-20col-pagination",
+  "mode": "standalone",
+  "rows": 1000,
+  "pageSize": 500,
+  "scenarioReady": {
+    "vueCommitMs": 14,
+    "totalReadyMs": 42
+  },
+  "pageChange": {
+    "samples": 30,
+    "p50Ms": 16.7,
+    "p95Ms": 17.5,
+    "maxMs": 18
+  },
+  "selectAll": {
+    "samples": 0,
+    "p50Ms": 0,
+    "p95Ms": 0,
+    "maxMs": null
+  },
+  "domNodes": 943,
+  "changePayloadRows": 1000,
+  "longTasks": [],
+  "startedAt": "2026-08-03T10:34:12.407Z",
+  "finishedAt": "2026-08-03T10:34:13.499Z",
+  "pass": true
+}

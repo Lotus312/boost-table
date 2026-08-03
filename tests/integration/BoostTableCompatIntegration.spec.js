@@ -3,9 +3,9 @@
  *
  * 验证 antd-vue 1.x 旧 API 在 boost-table 组件中的实际渲染效果：
  * 1. column.customRender 旧字段能正确渲染单元格
- * 2. column.slots = { customRender: 'slotName' } 旧写法能从 scopedSlots 获取函数渲染
- * 3. column.render 优先级高于 customRender 和 slots.customRender
- * 4. 虚拟模式下 customRender 同样生效
+ * 2. column.scopedSlots.customRender 按 antd-vue 1.x 标准配置渲染
+ * 3. column.slots.title 可渲染 VNode/VNode[] 且不发生循环序列化
+ * 4. column.slots.customRender 保留早期 BoostTable 配置兼容
  */
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
@@ -42,6 +42,26 @@ describe('BoostTable 迁移兼容层集成测试', () => {
       expect(ageCell2.text()).toBe('32岁');
     });
 
+    it('customRender 的 record/index/column 参数能拿到完整行数据', () => {
+      const columns = [
+        { dataIndex: 'name', title: '姓名' },
+        {
+          dataIndex: 'age',
+          title: '年龄',
+          customRender: ({ text, record, index, column }) =>
+            `${record.name}-${text}-${index}-${column.dataIndex}`,
+        },
+      ];
+      const wrapper = mount(BoostTable, {
+        propsData: { columns, dataSource: plainData },
+      });
+      const cells = wrapper.findAll('.boost-table-td');
+      // 第 1 行第 2 列：record.name=Alice, text=28, index=0, column.dataIndex=age
+      expect(cells.at(1).text()).toBe('Alice-28-0-age');
+      // 第 2 行第 2 列：record.name=Bob, text=32, index=1
+      expect(cells.at(3).text()).toBe('Bob-32-1-age');
+    });
+
     it('column.render 优先于 customRender', () => {
       const columns = [
         {
@@ -74,6 +94,86 @@ describe('BoostTable 迁移兼容层集成测试', () => {
       expect(wrapper.vm.currentSortColumn).toBe(ageColumn);
       expect(wrapper.find('.boost-table-column-sorter-up').classes()).toContain('on');
       expect(wrapper.find('.boost-table-td').text()).toBe('25岁');
+    });
+  });
+
+  // ============================================================
+  // antd-vue 1.x scopedSlots.customRender + slots.title
+  // ============================================================
+  describe('antd-vue 1.x 标准列插槽兼容', () => {
+    it('支持 slots.title 与 scopedSlots.customRender 指向同一作用域插槽', () => {
+      const columns = [
+        {
+          dataIndex: 'name',
+          title: '收款户名',
+          slots: { title: 'recAccountName' },
+          scopedSlots: { customRender: 'recAccountName' },
+        },
+      ];
+      const Host = {
+        render(h) {
+          return h(BoostTable, {
+            props: { columns, dataSource: plainData },
+            scopedSlots: {
+              recAccountName: (scope) => {
+                if (Object.prototype.hasOwnProperty.call(scope, 'title')) {
+                  return [
+                    h('span', { class: 'legacy-required-title' }, [
+                      h('b', { class: 'required-mark' }, '*'),
+                      scope.title,
+                    ]),
+                  ];
+                }
+                return [h('a', { class: 'legacy-account-cell' }, scope.text)];
+              },
+            },
+          });
+        },
+      };
+
+      const wrapper = mount(Host);
+      expect(wrapper.find('.legacy-required-title').text()).toBe('*收款户名');
+      expect(wrapper.find('.legacy-account-cell').text()).toBe('Alice');
+      expect(wrapper.findAll('.legacy-account-cell')).toHaveLength(3);
+    });
+
+    it('slots.title 支持普通命名插槽返回的 VNode 数组', () => {
+      const columns = [
+        { dataIndex: 'name', title: '姓名', slots: { title: 'nameTitle' } },
+      ];
+      const Host = {
+        render(h) {
+          return h(BoostTable, {
+            props: { columns, dataSource: plainData },
+          }, [
+            h('span', { slot: 'nameTitle', class: 'normal-title-slot' }, '自定义姓名'),
+          ]);
+        },
+      };
+
+      const wrapper = mount(Host);
+      expect(wrapper.find('.normal-title-slot').text()).toBe('自定义姓名');
+      expect(wrapper.find('.boost-table-th').text()).not.toContain('[object Object]');
+    });
+
+    it('scopedSlots.customRender 获取完整单元格作用域参数', () => {
+      const columns = [
+        {
+          dataIndex: 'age',
+          title: '年龄',
+          scopedSlots: { customRender: 'ageSlot' },
+        },
+      ];
+      const scopedSlots = {
+        ageSlot: ({ text, record, index, column }) =>
+          `${record.name}-${text}-${index}-${column.dataIndex}`,
+      };
+      const wrapper = mount(BoostTable, {
+        propsData: { columns, dataSource: plainData },
+        scopedSlots,
+      });
+
+      expect(wrapper.find('.boost-table-td').text()).toBe('Alice-28-0-age');
     });
   });
 

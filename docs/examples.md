@@ -145,6 +145,31 @@ export default {
 
 不要省略 `v-else` 回退，否则非目标列也会被全局插槽接管并渲染为空。
 
+## antd-vue 1.x 列插槽原样兼容
+
+```vue
+<boost-table :columns="columns" :data-source="data">
+  <template #recAccountName="scope">
+    <strong v-if="scope.title !== undefined">* {{ scope.title }}</strong>
+    <a v-else>{{ scope.text }}</a>
+  </template>
+</boost-table>
+```
+
+```js
+columns: [{
+  dataIndex: 'recAccountName',
+  title: '收款户名',
+  slots: { title: 'recAccountName' },
+  scopedSlots: { customRender: 'recAccountName' },
+  width: 180,
+}]
+```
+
+BoostTable 会把 `slots.title` 的 VNode 内容直接交给 Vue 渲染，并将
+`scopedSlots.customRender` 作为单元格渲染函数。两项使用同一插槽名时，
+可以通过 `scope.title !== undefined` 区分表头和单元格。
+
 ## Summary
 
 ```vue

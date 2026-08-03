@@ -1,0 +1,277 @@
+{
+  "scenario": "normal-render-20col-pagination",
+  "mode": "standalone",
+  "rows": 1000,
+  "pageSize": 500,
+  "scenarioReady": {
+    "vueCommitMs": 157.7,
+    "totalReadyMs": 249.5
+  },
+  "pageChange": {
+    "samples": 30,
+    "p50Ms": 152.7,
+    "p95Ms": 178.1,
+    "maxMs": 298.2
+  },
+  "selectAll": {
+    "samples": 5,
+    "p50Ms": 75.3,
+    "p95Ms": 93.1,
+    "maxMs": 93.1
+  },
+  "domNodes": 23311,
+  "changePayloadRows": 1000,
+  "longTasks": [
+    {
+      "startTime": 1299.8,
+      "duration": 157
+    },
+    {
+      "startTime": 1458.6,
+      "duration": 159
+    },
+    {
+      "startTime": 1618,
+      "duration": 161
+    },
+    {
+      "startTime": 1779.4,
+      "duration": 150
+    },
+    {
+      "startTime": 1935.3,
+      "duration": 170
+    },
+    {
+      "startTime": 2105.5,
+      "duration": 147
+    },
+    {
+      "startTime": 2252.7,
+      "duration": 160
+    },
+    {
+      "startTime": 2413.4,
+      "duration": 144
+    },
+    {
+      "startTime": 2558.7,
+      "duration": 149
+    },
+    {
+      "startTime": 2713.4,
+      "duration": 146
+    },
+    {
+      "startTime": 2860.3,
+      "duration": 161
+    },
+    {
+      "startTime": 3021.8,
+      "duration": 149
+    },
+    {
+      "startTime": 3176.3,
+      "duration": 171
+    },
+    {
+      "startTime": 3347.5,
+      "duration": 142
+    },
+    {
+      "startTime": 3489.5,
+      "duration": 165
+    },
+    {
+      "startTime": 3655.1,
+      "duration": 146
+    },
+    {
+      "startTime": 3802.8,
+      "duration": 146
+    },
+    {
+      "startTime": 3954.8,
+      "duration": 152
+    },
+    {
+      "startTime": 4107.8,
+      "duration": 162
+    },
+    {
+      "startTime": 4270.6,
+      "duration": 145
+    },
+    {
+      "startTime": 4421.6,
+      "duration": 177
+    },
+    {
+      "startTime": 4598.8,
+      "duration": 151
+    },
+    {
+      "startTime": 4749.9,
+      "duration": 149
+    },
+    {
+      "startTime": 4904.5,
+      "duration": 151
+    },
+    {
+      "startTime": 5057.2,
+      "duration": 172
+    },
+    {
+      "startTime": 5229.6,
+      "duration": 148
+    },
+    {
+      "startTime": 5378.3,
+      "duration": 146
+    },
+    {
+      "startTime": 5529.9,
+      "duration": 153
+    },
+    {
+      "startTime": 5683.6,
+      "duration": 167
+    },
+    {
+      "startTime": 5851.1,
+      "duration": 155
+    },
+    {
+      "startTime": 6011.7,
+      "duration": 174
+    },
+    {
+      "startTime": 6186.2,
+      "duration": 147
+    },
+    {
+      "startTime": 6334.3,
+      "duration": 159
+    },
+    {
+      "startTime": 6493.7,
+      "duration": 151
+    },
+    {
+      "startTime": 6645.5,
+      "duration": 154
+    },
+    {
+      "startTime": 6805.3,
+      "duration": 156
+    },
+    {
+      "startTime": 6962.4,
+      "duration": 171
+    },
+    {
+      "startTime": 7134.2,
+      "duration": 147
+    },
+    {
+      "startTime": 7286.9,
+      "duration": 175
+    },
+    {
+      "startTime": 7462.5,
+      "duration": 148
+    },
+    {
+      "startTime": 7611.9,
+      "duration": 149
+    },
+    {
+      "startTime": 7766.1,
+      "duration": 155
+    },
+    {
+      "startTime": 7921.8,
+      "duration": 160
+    },
+    {
+      "startTime": 8082.6,
+      "duration": 154
+    },
+    {
+      "startTime": 8242.6,
+      "duration": 169
+    },
+    {
+      "startTime": 8412.4,
+      "duration": 145
+    },
+    {
+      "startTime": 8558.4,
+      "duration": 167
+    },
+    {
+      "startTime": 8731.6,
+      "duration": 176
+    },
+    {
+      "startTime": 8909.5,
+      "duration": 187
+    },
+    {
+      "startTime": 9106.2,
+      "duration": 298
+    },
+    {
+      "startTime": 9404.4,
+      "duration": 183
+    },
+    {
+      "startTime": 9587.8,
+      "duration": 154
+    },
+    {
+      "startTime": 9747.1,
+      "duration": 184
+    },
+    {
+      "startTime": 9931.8,
+      "duration": 150
+    },
+    {
+      "startTime": 10082.7,
+      "duration": 155
+    },
+    {
+      "startTime": 10243.9,
+      "duration": 152
+    },
+    {
+      "startTime": 10396.7,
+      "duration": 163
+    },
+    {
+      "startTime": 10560.3,
+      "duration": 149
+    },
+    {
+      "startTime": 10714.5,
+      "duration": 89
+    },
+    {
+      "startTime": 10804,
+      "duration": 77
+    },
+    {
+      "startTime": 10881.3,
+      "duration": 73
+    },
+    {
+      "startTime": 10955,
+      "duration": 75
+    }
+  ],
+  "startedAt": "2026-08-03T10:33:04.799Z",
+  "finishedAt": "2026-08-03T10:33:15.356Z",
+  "pass": false
+}
