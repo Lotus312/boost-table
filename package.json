@@ -1,6 +1,6 @@
 {
   "name": "boost-table",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Vue 2 高性能表格组件：antd-vue 1.x API 兼容、DOM 渲染虚拟滚动，为存量项目在架构升级后性能续命",
   "main": "dist/boost-table.umd.js",
   "module": "dist/es/index.js",
