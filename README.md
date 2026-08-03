@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/boost-table.svg)](https://www.npmjs.com/package/boost-table)
 [![npm downloads](https://img.shields.io/npm/dm/boost-table.svg)](https://www.npmjs.com/package/boost-table)
 [![license](https://img.shields.io/npm/l/boost-table.svg)](LICENSE)
+[![文档](https://img.shields.io/badge/文档-在线站点-4FC08D)](https://lotus312.github.io/boost-table/)
 
 Vue 2 高性能表格组件：**antd-vue 1.x API 兼容 + DOM 渲染虚拟滚动**。专为存量 Vue 2 项目在系统架构升级（微前端 / qiankun）后的大数据量性能问题设计——视觉与交互对齐 antd，API 与 antd-vue 1.x 保持兼容，替换成本低，同时通过虚拟滚动把万行级 DOM 节点从 1000+ 压到 ~200。
 
@@ -109,10 +110,42 @@ export default {
 
 > 组件注册名 `BoostTable`，模板标签名 `<boost-table>`。不沿用 `<a-table>`，可与 antd-vue 1.x 共存迁移。
 
+## 在线体验（CDN）
+
+无需构建工具，直接复制到任意 HTML 即可运行（UMD 构建会自动注册到 `window.Vue`）：
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/boost-table/dist/boost-table.css" />
+<div id="app">
+  <boost-table :columns="columns" :data-source="data" :pagination="{ pageSize: 5 }" />
+</div>
+
+<script src="https://unpkg.com/vue@2.7.16/dist/vue.min.js"></script>
+<script src="https://unpkg.com/boost-table/dist/boost-table.umd.js"></script>
+<script>
+  new Vue({
+    el: '#app',
+    data() {
+      return {
+        columns: [
+          { title: '名称', dataIndex: 'name', width: 200 },
+          { title: '金额', dataIndex: 'amount', width: 150, align: 'right' },
+        ],
+        data: [
+          { key: 1, name: '示例项目', amount: 1000 },
+          { key: 2, name: '高性能表格', amount: 2000 },
+        ],
+      };
+    },
+  });
+</script>
+```
+
 ## 文档
 
 | 文档 | 内容 |
 |---|---|
+| [在线文档站](https://lotus312.github.io/boost-table/) | 13 个可运行 Demo + API 参考（GitHub Pages 部署） |
 | [API 参考](docs/api.md) | Props、Column、Events、Slots、Methods 与边界说明 |
 | [使用示例](docs/examples.md) | 基础、选择、分页、虚拟滚动、树形、Summary、实例方法 |
 | [迁移指南](docs/migration-guide.md) | antd-vue 1.x 迁移分级（A/B/C）与改造步骤 |
