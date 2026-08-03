@@ -1,0 +1,1221 @@
+// ============================================================
+// boost-table 样式系统
+// 设计规范：财资云PC端设计规范0909 - 6.2 表格章节
+// 命名规范：BEM-like，boost-table-* / boost-pagination-* 前缀
+// 主题机制：CSS 自定义属性（--boost-*），运行时可覆盖
+// 隔离策略：class-based（非 scoped 属性选择器），适配 qiankun experimentalStyleIsolation
+// ============================================================
+
+// ==================== SCSS 编译期默认值（可被业务侧覆盖）====================
+// 功能色
+$boost-brand-color: #165DFF !default;
+$boost-brand-hover-color: #4080FF !default;
+$boost-brand-click-color: #0E42D2 !default;
+
+// 背景色
+$boost-bg-grey-color: #f7f8fa !default;
+$boost-bg-white-color: #ffffff !default;
+$boost-bg-hover-color: rgba(208, 223, 255, 0.5) !default;
+// 固定列/选择列 hover 用的不透明色（半透明 hover 色在白色背景上的混合结果）
+$boost-bg-hover-solid-color: #e8efff !default;
+
+// 文本色
+$boost-text-main-color: #242933 !default;
+$boost-text-minor-color: #3f485a !default;
+$boost-text-explain-color: #9199bd !default;
+$boost-text-weak-color: #cccccc !default;
+
+// 边框色
+$boost-border-color: #e5e5e5 !default;
+
+// 尺寸
+$boost-font-size: 14px !default;
+$boost-header-font-size: 13px !default;
+$boost-header-font-weight: 600 !default;
+$boost-header-height-small: 32px !default;
+$boost-header-height-middle: 40px !default;
+$boost-header-height-large: 48px !default;
+$boost-row-height-small: 36px !default;
+$boost-row-height-middle: 44px !default;
+$boost-row-height-large: 52px !default;
+$boost-cell-padding-x: 16px !default;
+$boost-header-cell-padding-y: 0 !default;
+$boost-body-cell-padding-y: 2px !default;
+
+// ==================== CSS 自定义属性（运行时主题入口）====================
+.boost-table {
+  // 功能色
+  --boost-brand-color: #{$boost-brand-color};
+  --boost-brand-hover-color: #{$boost-brand-hover-color};
+  --boost-brand-click-color: #{$boost-brand-click-color};
+
+  // 背景色
+  --boost-bg-grey-color: #{$boost-bg-grey-color};
+  --boost-bg-white-color: #{$boost-bg-white-color};
+  --boost-bg-hover-color: #{$boost-bg-hover-color};
+  --boost-bg-hover-solid-color: #{$boost-bg-hover-solid-color};
+
+  // 文本色
+  --boost-text-main-color: #{$boost-text-main-color};
+  --boost-text-minor-color: #{$boost-text-minor-color};
+  --boost-text-explain-color: #{$boost-text-explain-color};
+  --boost-text-weak-color: #{$boost-text-weak-color};
+
+  // 边框色
+  --boost-border-color: #{$boost-border-color};
+
+  // 尺寸（small 为默认）
+  --boost-font-size: #{$boost-font-size};
+  --boost-header-font-size: #{$boost-header-font-size};
+  --boost-header-font-weight: #{$boost-header-font-weight};
+  --boost-header-height: #{$boost-header-height-small};
+  --boost-row-height: #{$boost-row-height-small};
+  --boost-cell-padding-x: #{$boost-cell-padding-x};
+  --boost-scrollbar-size: 4px;
+  --boost-selection-width: 48px;
+
+  // Z-index 层级（单一数据源，JS与CSS共用）
+  // 普通单元格: 0 (默认)
+  // 固定单元格/选择列单元格: 3
+  // 普通表头: 5
+  // 固定列表头/选择列表头: 7
+  // 虚拟表头: 10
+  // 固定列阴影: 20
+  // 横向滚动条: 21
+  // 纵向滚动条: 22
+  // 筛选下拉: 1050
+  // 分页下拉: 1060
+  --boost-z-cell: 0;
+  --boost-z-fixed-cell: 3;
+  --boost-z-header: 5;
+  --boost-z-fixed-header: 7;
+  --boost-z-virtual-header: 10;
+  --boost-z-fixed-shadow: 20;
+  --boost-z-h-scrollbar: 21;
+  --boost-z-v-scrollbar: 22;
+  --boost-z-filter-dropdown: 1050;
+  --boost-z-pagination-dropdown: 1060;
+
+  // 组件根样式
+  width: 100%;
+  font-size: var(--boost-font-size);
+  color: var(--boost-text-main-color);
+  background-color: var(--boost-bg-white-color);
+}
+
+// 尺寸变体：通过覆盖 CSS 变量实现
+.boost-table--middle {
+  --boost-header-height: #{$boost-header-height-middle};
+  --boost-row-height: #{$boost-row-height-middle};
+}
+
+.boost-table--large {
+  --boost-header-height: #{$boost-header-height-large};
+  --boost-row-height: #{$boost-row-height-large};
+}
+
+// ==================== 普通渲染器（语义化 <table>）====================
+.boost-table-scroll-shell {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  --boost-fixed-left-width: 0px;
+  --boost-fixed-right-width: 0px;
+  --boost-horizontal-scrollbar-height: 0px;
+  --boost-vertical-scrollbar-width: 0px;
+  --boost-fixed-top-height: 0px;
+}
+
+// 空数据时给表格体区域最小高度，确保空状态可见
+.boost-table--empty .boost-table-scroll-container,
+.boost-table--empty .boost-table-scroll-wrapper {
+  min-height: 160px;
+}
+
+.boost-table-scroll-wrapper {
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+// 主滚动容器保留横向滚动能力（触控板/脚本均可用），但隐藏原生横向轨道；
+// 可见横向滚动条由下方独立容器承载，避免滑块进入 sticky 区域。
+.boost-table-scroll-wrapper,
+.boost-table-scroll-container {
+  &::-webkit-scrollbar {
+    // 主容器的系统滚动条全部归零，由表格内的自定义滚动条负责展示和交互。
+    width: 0;
+    height: 0;
+  }
+
+  // macOS 的 overlay scrollbar 可能忽略 height: 0，显式清空横向轨道与滑块。
+  &::-webkit-scrollbar-thumb:horizontal,
+  &::-webkit-scrollbar-track:horizontal {
+    background: transparent !important;
+  }
+}
+
+.boost-table-horizontal-scrollbar {
+  position: absolute;
+  right: var(--boost-fixed-right-width);
+  bottom: 0;
+  left: var(--boost-fixed-left-width);
+  height: var(--boost-horizontal-scrollbar-height);
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: var(--boost-z-h-scrollbar);
+
+  &::-webkit-scrollbar {
+    height: var(--boost-scrollbar-size);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #CCCCCC;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.boost-table-horizontal-scrollbar__spacer {
+  height: 1px;
+}
+
+.boost-table-vertical-scrollbar {
+  position: absolute;
+  top: var(--boost-fixed-top-height);
+  right: 0;
+  bottom: var(--boost-horizontal-scrollbar-height);
+  width: var(--boost-vertical-scrollbar-width);
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: var(--boost-z-v-scrollbar);
+
+  &::-webkit-scrollbar {
+    width: var(--boost-scrollbar-size);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #CCCCCC;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.boost-table-vertical-scrollbar__spacer {
+  width: 1px;
+}
+
+.boost-table-content {
+  width: 100%;
+  // border-collapse: collapse 会导致 position: sticky 在表格中失效
+  // 使用 separate + border-spacing: 0 保证 sticky 定位可靠
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.boost-table-th {
+  background-color: var(--boost-bg-grey-color);
+  color: var(--boost-text-minor-color);
+  font-size: var(--boost-header-font-size);
+  font-weight: var(--boost-header-font-weight);
+  height: var(--boost-header-height);
+  padding: $boost-header-cell-padding-y var(--boost-cell-padding-x);
+  border-bottom: 1px solid var(--boost-border-color);
+  text-align: left;
+  // sticky 表头：纵向滚动时表头固定
+  position: sticky;
+  top: 0;
+  z-index: var(--boost-z-header);
+}
+
+.boost-table-td {
+  color: var(--boost-text-main-color);
+  font-size: var(--boost-font-size);
+  height: var(--boost-row-height);
+  padding: $boost-body-cell-padding-y var(--boost-cell-padding-x);
+  border-bottom: 1px solid var(--boost-border-color);
+  text-align: left;
+  vertical-align: middle;
+  // 默认允许内容撑开高度，不截断；只有 ellipsis 模式才 overflow: hidden
+}
+
+// 普通渲染器：固定列单元格（th 和 td）需要不透明背景和正确 z-index
+// z-index 层级：固定表头(7) > 普通表头(5) > 固定单元格(3) > 普通单元格(0)
+.boost-table-th.boost-table-cell--fixed-left,
+.boost-table-th.boost-table-cell--fixed-right {
+  background-color: var(--boost-bg-grey-color);
+  z-index: var(--boost-z-fixed-header);
+}
+
+.boost-table-td.boost-table-cell--fixed-left,
+.boost-table-td.boost-table-cell--fixed-right {
+  background-color: var(--boost-bg-white-color);
+  z-index: var(--boost-z-fixed-cell);
+}
+
+.boost-table-th.boost-table-cell--selection {
+  background-color: var(--boost-bg-grey-color);
+  z-index: var(--boost-z-fixed-header);
+}
+
+.boost-table-td.boost-table-cell--selection {
+  background-color: var(--boost-bg-white-color);
+  z-index: var(--boost-z-fixed-cell);
+}
+
+// bordered 变体（配合 border-collapse: separate 使用单侧边框避免双边框）
+.boost-table--bordered {
+  .boost-table-th,
+  .boost-table-td,
+  .boost-table-row__cell {
+    border-right: 1px solid var(--boost-border-color);
+  }
+  .boost-table-th {
+    border-top: 1px solid var(--boost-border-color);
+  }
+  // 无表头时由首行补齐顶部边框；有表头时避免与 th 的底边框叠成双线。
+  &.boost-table--without-header .boost-table-row:first-child .boost-table-td {
+    border-top: 1px solid var(--boost-border-color);
+  }
+
+  // 连续阴影已承担固定列边界提示，移除同像素上的单元格边框，避免出现深色竖线。
+  &.boost-table--has-horizontal-scroll {
+    .boost-table-th.boost-table-cell--shadow-right,
+    .boost-table-td.boost-table-cell--shadow-right {
+      border-right-color: transparent;
+    }
+  }
+  // 第一个单元格加左边框
+  .boost-table-th:first-child,
+  .boost-table-td:first-child,
+  .boost-table-row__cell:first-child {
+    border-left: 1px solid var(--boost-border-color);
+  }
+}
+
+// 表格外边框（通过 scroll-wrapper 提供，配合 separate 布局）
+.boost-table--bordered .boost-table-scroll-wrapper {
+  border: 1px solid var(--boost-border-color);
+  border-top: none;
+}
+
+// ==================== 行状态（设计规范 6.2.1.x）====================
+.boost-table-row {
+  // 默认背景
+  background-color: var(--boost-bg-white-color);
+
+  // 悬停
+  &:hover {
+    background-color: var(--boost-bg-hover-color);
+  }
+}
+
+// 选中行（设计规范：选中背景 = 悬停背景）
+.boost-table-row--selected {
+  background-color: var(--boost-bg-hover-color);
+}
+
+// 斑马纹（设计规范 6.2.3.x）
+.boost-table--striped {
+  .boost-table-row:nth-child(odd) {
+    background-color: var(--boost-bg-white-color);
+  }
+  .boost-table-row:nth-child(even) {
+    background-color: var(--boost-bg-grey-color);
+  }
+}
+
+// ==================== 虚拟渲染器（Grid 布局）====================
+.boost-table-scroll-container {
+  display: block;
+  border: 1px solid var(--boost-border-color);
+
+  // 滚动条样式（设计规范 6.2.1.x）
+  &::-webkit-scrollbar-thumb {
+    background: var(--boost-text-weak-color);
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--boost-border-color);
+  }
+}
+
+.boost-table-header {
+  display: grid;
+  background-color: var(--boost-bg-grey-color);
+  border-bottom: 1px solid var(--boost-border-color);
+}
+
+.boost-table-header__cell {
+  padding: $boost-header-cell-padding-y var(--boost-cell-padding-x);
+  height: var(--boost-header-height);
+  line-height: var(--boost-header-height);
+  font-size: var(--boost-header-font-size);
+  font-weight: var(--boost-header-font-weight);
+  color: var(--boost-text-minor-color);
+  background-color: var(--boost-bg-grey-color);
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.boost-table-placeholder {
+  position: relative;
+}
+
+.boost-table-row--virtual {
+  display: grid;
+
+  &:hover {
+    background-color: var(--boost-bg-hover-color);
+  }
+}
+
+.boost-table-row__cell {
+  padding: $boost-body-cell-padding-y var(--boost-cell-padding-x);
+  font-size: var(--boost-font-size);
+  color: var(--boost-text-main-color);
+  vertical-align: middle;
+  // 虚拟模式所有单元格自绘白色背景，不依赖行背景穿透（Grid + sticky + border 层叠复杂不可靠）
+  background-color: var(--boost-bg-white-color);
+  // 每个单元格自绘底边框，与普通模式 <td> 一致，避免行级 border 在 Grid+sticky 层叠下被遮挡
+  border-bottom: 1px solid var(--boost-border-color);
+  // 强制列宽不被内容撑大
+  min-width: 0;
+  max-width: 100%;
+  // 虚拟模式固定行高，overflow: hidden 防止内容溢出到相邻行
+  overflow: hidden;
+  // 默认允许换行；只有加了 --ellipsis 类才单行截断显示省略号
+  white-space: normal;
+}
+
+// ellipsis 模式：单行截断 + 省略号
+.boost-table-row__cell--ellipsis {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boost-table-td--ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ellipsis 单元格内的 span 需要正确处理溢出
+.boost-table-row__cell--ellipsis > span,
+.boost-table-td--ellipsis > span {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+// ==================== 固定列 ====================
+// 固定列需要不透明背景防止水平滚动时内容穿透（z-index 保证在非固定列之上）
+.boost-table-cell--fixed-left,
+.boost-table-cell--fixed-right {
+  z-index: var(--boost-z-fixed-cell);
+}
+
+// 固定列在表头中跟随表头背景
+.boost-table-header__cell.boost-table-cell--fixed-left,
+.boost-table-header__cell.boost-table-cell--fixed-right {
+  background-color: var(--boost-bg-grey-color);
+  z-index: var(--boost-z-fixed-header);
+}
+
+// 虚拟模式行 hover/selected 时，所有单元格（含选择列、固定列）统一变为不透明 hover 色
+// 不使用半透明叠加，避免双重半透明导致色差，也不依赖行背景穿透
+.boost-table-row--virtual:hover .boost-table-row__cell,
+.boost-table-row--virtual:hover .boost-table-cell--selection,
+.boost-table-row--virtual.boost-table-row--selected .boost-table-row__cell,
+.boost-table-row--virtual.boost-table-row--selected .boost-table-cell--selection {
+  background-color: var(--boost-bg-hover-solid-color);
+}
+
+// 普通模式行 hover/selected 时：
+// - 普通 td 保持透明，由 <tr> 的背景统一控制颜色，避免双重半透明叠加导致色差
+// - 固定列/选择列需要不透明背景防止横向滚动穿透
+.boost-table-row:hover .boost-table-td.boost-table-cell--fixed-left,
+.boost-table-row:hover .boost-table-td.boost-table-cell--fixed-right,
+.boost-table-row:hover .boost-table-td.boost-table-cell--selection,
+.boost-table-row--selected .boost-table-td.boost-table-cell--fixed-left,
+.boost-table-row--selected .boost-table-td.boost-table-cell--fixed-right,
+.boost-table-row--selected .boost-table-td.boost-table-cell--selection {
+  background-color: var(--boost-bg-hover-solid-color) !important;
+}
+
+// 阴影由滚动壳层一次绘制，避免逐单元格 box-shadow 被行边框切成多段。
+.boost-table-fixed-shadow {
+  position: absolute;
+  top: 0;
+  bottom: var(--boost-horizontal-scrollbar-height);
+  width: 8px;
+  z-index: var(--boost-z-fixed-shadow);
+  pointer-events: none;
+}
+
+.boost-table-fixed-shadow--left {
+  left: var(--boost-fixed-left-width);
+  background: linear-gradient(
+    to right,
+    rgba(77, 108, 160, 0.12),
+    rgba(77, 108, 160, 0)
+  );
+}
+
+.boost-table-fixed-shadow--right {
+  right: var(--boost-fixed-right-width);
+  background: linear-gradient(
+    to left,
+    rgba(77, 108, 160, 0.12),
+    rgba(77, 108, 160, 0)
+  );
+}
+
+// ==================== 选择列 ====================
+.boost-table-cell--selection {
+  background-color: var(--boost-bg-white-color);
+  z-index: var(--boost-z-fixed-cell);
+  line-height: var(--boost-row-height);
+  text-align: center;
+}
+
+// 选择列 checkbox 样式对齐财资云PC端设计规范0909（与筛选下拉 checkbox 一致）
+.boost-table-cell--selection .boost-table-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  border: 1px solid var(--boost-border-color);
+  border-radius: 4px;
+  background: var(--boost-bg-white-color);
+  cursor: pointer;
+
+  &:checked {
+    border-color: var(--boost-brand-color);
+    background: var(--boost-brand-color);
+  }
+
+  &:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  // 表头全选半选态（indeterminate）：品牌色填充 + 白色短横
+  &:indeterminate {
+    border-color: var(--boost-brand-color);
+    background: var(--boost-brand-color);
+  }
+
+  &:indeterminate::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 6px;
+    width: 8px;
+    height: 0;
+    border: solid #fff;
+    border-width: 0 0 2px 0;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background: var(--boost-bg-grey-color);
+    border-color: var(--boost-border-color);
+  }
+
+  &:disabled:checked {
+    background: var(--boost-bg-grey-color);
+    border-color: var(--boost-border-color);
+
+    &::after {
+      border-color: var(--boost-text-weak-color);
+    }
+  }
+}
+
+// 选择列 radio 保留原生样式，仅做基础对齐
+.boost-table-cell--selection .boost-table-radio {
+  vertical-align: middle;
+  margin: 0;
+}
+
+// 选择列在虚拟渲染器表头中跟随表头背景
+.boost-table-header__cell.boost-table-cell--selection {
+  background-color: var(--boost-bg-grey-color);
+  z-index: var(--boost-z-fixed-header);
+}
+
+// ==================== 空状态 ====================
+.boost-table-empty-placeholder {
+  position: absolute;
+  top: var(--boost-fixed-top-height, 0);
+  right: 0;
+  bottom: var(--boost-horizontal-scrollbar-height, 0);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  background-color: var(--boost-bg-white-color);
+  pointer-events: none;
+}
+
+.boost-table-empty__icon {
+  margin-bottom: 12px;
+  opacity: 0.5;
+
+  svg {
+    display: block;
+  }
+}
+
+.boost-table-empty__description {
+  color: var(--boost-text-explain-color);
+  font-size: var(--boost-font-size);
+  line-height: 1.5;
+}
+
+// 旧版空状态样式（保留兼容）
+.boost-table-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--boost-text-explain-color);
+  font-size: var(--boost-font-size);
+}
+
+.boost-table-empty-text {
+  // 空数据文案
+}
+
+// ==================== Loading 遮罩 ====================
+.boost-table-loading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.boost-table-loading__spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(22, 93, 255, 0.2);
+  border-top-color: var(--boost-brand-color);
+  border-radius: 50%;
+  animation: boost-table-loading-spin 0.8s linear infinite;
+}
+
+@keyframes boost-table-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==================== 分页器（boost-pagination-*）====================
+.boost-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 16px;
+  color: var(--boost-text-main-color);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: var(--boost-font-size);
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.boost-pagination--top-left,
+.boost-pagination--bottom-left {
+  justify-content: flex-start;
+}
+
+.boost-pagination--top-right,
+.boost-pagination--bottom-right {
+  justify-content: flex-end;
+}
+
+.boost-pagination--top-center,
+.boost-pagination--bottom-center {
+  justify-content: center;
+}
+
+.boost-pagination__info {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin-right: 4px;
+  color: var(--boost-text-main-color);
+  white-space: nowrap;
+}
+
+.boost-pagination__total {
+  color: inherit;
+}
+
+.boost-pagination__prev,
+.boost-pagination__next,
+.boost-pagination__item {
+  box-sizing: border-box;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--boost-border-color);
+  background: var(--boost-bg-white-color);
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: var(--boost-font-size);
+  font-weight: 400;
+  line-height: 22px;
+  color: var(--boost-text-main-color);
+  transition: all 0.2s;
+
+  &:disabled {
+    color: var(--boost-text-weak-color);
+    cursor: not-allowed;
+    background: var(--boost-bg-white-color);
+  }
+}
+
+.boost-pagination__prev svg,
+.boost-pagination__next svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boost-pagination__item--active {
+  border-color: var(--boost-brand-color);
+  color: var(--boost-bg-white-color);
+  background: var(--boost-brand-color);
+}
+
+.boost-pagination__item--ellipsis:disabled {
+  color: var(--boost-text-main-color);
+  cursor: default;
+}
+
+.boost-pagination__prev:not(:disabled):hover,
+.boost-pagination__next:not(:disabled):hover,
+.boost-pagination__item:not(.boost-pagination__item--active):hover {
+  border-color: var(--boost-brand-hover-color);
+  color: var(--boost-brand-hover-color);
+}
+
+.boost-pagination__size-select {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  height: 32px;
+}
+
+.boost-pagination__size-changer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 56px;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--boost-border-color);
+  border-radius: 2px;
+  margin: 0;
+  background-color: var(--boost-bg-white-color);
+  color: var(--boost-text-main-color);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--boost-font-size);
+  line-height: 22px;
+
+  &:hover,
+  &:focus,
+  &.boost-pagination__size-changer--open {
+    border-color: var(--boost-brand-color);
+    outline: none;
+  }
+}
+
+.boost-pagination__size-icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.16s ease;
+}
+
+.boost-pagination__size-icon--open {
+  transform: rotate(180deg);
+}
+
+.boost-pagination__size-menu {
+  position: fixed;
+  z-index: var(--boost-z-pagination-dropdown);
+  box-sizing: border-box;
+  width: 56px;
+  padding: 4px 0;
+  border: 1px solid var(--boost-border-color);
+  border-radius: 4px;
+  margin: 0;
+  list-style: none;
+  background: var(--boost-bg-white-color);
+  box-shadow: 0 2px 24px 0 rgba(77, 108, 160, 0.06),
+    0 4px 12px 0 rgba(77, 108, 160, 0.16);
+  // 位置由 JS 动态设置
+}
+
+.boost-pagination__size-menu--drop-up {
+  // drop-up 方向通过 JS 设置 bottom 而非 top
+}
+
+.boost-pagination__size-option {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--boost-text-main-color);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--boost-font-size);
+  line-height: 28px;
+  text-align: center;
+
+  &:hover,
+  &.boost-pagination__size-option--highlighted {
+    background: rgba(208, 223, 255, 0.5);
+    color: var(--boost-brand-color);
+  }
+
+  &.boost-pagination__size-option--selected {
+    color: var(--boost-brand-color);
+  }
+}
+
+.boost-pagination__quick-jumper {
+  margin-left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--boost-text-minor-color);
+
+  input {
+    width: 50px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--boost-border-color);
+    border-radius: 4px;
+    color: var(--boost-text-main-color);
+
+    &:focus {
+      border-color: var(--boost-brand-color);
+      outline: none;
+    }
+  }
+}
+
+// ==================== 排序图标 ====================
+.boost-table-column-sorters {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+}
+
+.boost-table-column-title {
+  display: inline-block;
+  flex: 1;
+  height: 22px;
+  line-height: 22px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boost-table-column-sorter {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  line-height: 1;
+}
+
+.boost-table-sorter-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+// 排序图标默认态：两个方向均为浅灰
+.boost-table-column-sorter-up,
+.boost-table-column-sorter-down {
+  fill: var(--boost-text-weak-color);
+}
+
+// 排序图标激活方向（品牌色）
+.boost-table-column-sorter-up.on,
+.boost-table-column-sorter-down.on {
+  fill: var(--boost-brand-color);
+}
+
+// ==================== 筛选下拉 ====================
+.boost-table-filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  vertical-align: middle;
+}
+
+.boost-table-filter-trigger {
+  // 语义化 <button> 重置：去除浏览器默认按钮外观，保持与原 span 一致的 icon 按钮表现
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  outline: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  color: var(--boost-text-minor-color);
+  transition: color 0.2s;
+  border-radius: 2px;
+
+  &:hover {
+    color: var(--boost-brand-color);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.2);
+  }
+}
+
+.boost-table-filter--selected .boost-table-filter-trigger,
+.boost-table-filter--selected .boost-table-filter-icon,
+.boost-table-filter--open .boost-table-filter-trigger,
+.boost-table-filter--open .boost-table-filter-icon {
+  color: var(--boost-brand-color);
+}
+
+.boost-table-filter-icon {
+  display: block;
+  flex: none;
+  color: inherit;
+  transition: color 0.2s;
+}
+
+.boost-table-filter-dropdown {
+  position: fixed;
+  z-index: var(--boost-z-filter-dropdown);
+  width: 132px;
+  min-width: 132px;
+  max-height: 300px;
+  background: var(--boost-bg-white-color);
+  color: var(--boost-text-main-color);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: var(--boost-font-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 24px rgba(77, 108, 160, 0.06),
+    0 4px 12px rgba(77, 108, 160, 0.16);
+  padding: 2px 0 0;
+  overflow: hidden;
+  // 位置由 JS 动态设置
+}
+
+.boost-table-filter-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.boost-table-filter-item {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(208, 223, 255, 0.5);
+
+    .boost-table-filter-text {
+      color: var(--boost-brand-color);
+    }
+  }
+}
+
+.boost-table-filter-label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  min-width: 0;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--boost-font-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 22px;
+  color: var(--boost-text-main-color);
+
+  input {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--boost-border-color);
+    border-radius: 4px;
+    background: var(--boost-bg-white-color);
+    cursor: pointer;
+
+    &:checked {
+      border-color: var(--boost-brand-color);
+      background: var(--boost-brand-color);
+    }
+
+    &:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 5px;
+      height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.boost-table-filter-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boost-table-filter-btns {
+  display: flex;
+  gap: 4px;
+  padding: 6px 4px 7px;
+  border-top: 1px solid var(--boost-border-color);
+}
+
+.boost-table-filter-btn {
+  box-sizing: border-box;
+  flex: 1;
+  height: 24px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 22px;
+  // var() 提供显式 fallback：下拉挂载瞬间 CSS 变量可能尚未同步到 body 下的
+  // teleport 节点，若无 fallback，border-color 回退 currentColor 会短暂显示黑框
+  border: 1px solid var(--boost-border-color, #e5e5e5);
+  border-radius: 4px;
+  background: var(--boost-bg-white-color, #ffffff);
+  color: var(--boost-text-main-color, #242933);
+  cursor: pointer;
+  transition: all 0.2s;
+  outline: none;
+
+  &:hover:not(:disabled) {
+    border-color: var(--boost-brand-color, #165dff);
+    color: var(--boost-brand-color, #165dff);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.boost-table-filter-confirm {
+  background: var(--boost-brand-color, #165dff);
+  border-color: var(--boost-brand-color, #165dff);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--boost-brand-hover-color, #4080ff);
+    border-color: var(--boost-brand-hover-color, #4080ff);
+    color: #fff;
+  }
+}
+
+.boost-table-filter-custom {
+  padding: 8px 12px;
+}
+
+// ==================== 树形数据展开图标 ====================
+.boost-table-row-indent {
+  display: inline-block;
+}
+
+.boost-table-row-expand-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid var(--boost-border-color);
+  border-radius: 2px;
+  background: var(--boost-bg-white-color);
+  color: var(--boost-text-minor-color);
+  font-size: 10px;
+  vertical-align: middle;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: var(--boost-brand-color);
+    color: var(--boost-brand-color);
+  }
+
+  // 收起状态：显示 +
+  &.boost-table-row-collapsed::before {
+    content: '+';
+  }
+
+  // 展开状态：显示 -
+  &.boost-table-row-expanded::before {
+    content: '-';
+  }
+
+  // 叶子行占位：无图标无边框
+  &.boost-table-row-spaced {
+    border: none;
+    background: transparent;
+    cursor: default;
+
+    &::before {
+      content: '';
+    }
+
+    &:hover {
+      border: none;
+      color: var(--boost-text-minor-color);
+    }
+  }
+}
+
+.boost-table-row--expanded {
+  // 展开行样式（可扩展）
+}
+
+// ==================== 展开行（expandedRowRender）====================
+.boost-table-expanded-row {
+  .boost-table-expanded-row-cell {
+    padding: 8px var(--boost-cell-padding-x);
+    background-color: var(--boost-bg-grey-color);
+    border-bottom: 1px solid var(--boost-border-color);
+  }
+}
+
+// ==================== Summary 总计行 ====================
+.boost-table-summary {
+  background-color: var(--boost-bg-grey-color);
+  font-size: var(--boost-font-size);
+  color: var(--boost-text-minor-color);
+}
+
+.boost-table-summary__cell,
+.boost-table-summary__full-cell {
+  box-sizing: border-box;
+  min-height: var(--boost-row-height);
+  padding: $boost-body-cell-padding-y var(--boost-cell-padding-x);
+  line-height: calc(var(--boost-row-height) - #{$boost-body-cell-padding-y * 2});
+  font-weight: 600;
+  background-color: var(--boost-bg-grey-color);
+  border-top: 1px solid var(--boost-border-color);
+}
+
+.boost-table-summary--normal {
+  .boost-table-summary__cell,
+  .boost-table-summary__full-cell {
+    border-bottom: 1px solid var(--boost-border-color);
+  }
+}
+
+.boost-table-summary--virtual {
+  min-width: max-content;
+
+  .boost-table-summary__cell.boost-table-cell--fixed-left,
+  .boost-table-summary__cell.boost-table-cell--fixed-right,
+  .boost-table-summary__cell.boost-table-cell--selection {
+    background-color: var(--boost-bg-grey-color);
+  }
+}

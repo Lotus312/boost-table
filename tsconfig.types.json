@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "strict": true,
+    "noEmit": true,
+    "types": [],
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "boost-table": ["./src/types/boost-table.d.ts"]
+    }
+  },
+  "include": ["tests/types/**/*.ts", "src/types/**/*.d.ts"]
+}

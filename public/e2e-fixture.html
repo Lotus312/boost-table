@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>E2E Fixture</title></head>
+<body>
+<div id="app">
+  <div id="t1">
+    <boost-table ref="t1" :columns="cols" :data-source="data3" :show-header="sh" :pagination="false"/>
+  </div>
+  <div id="t2">
+    <boost-table ref="t2" :columns="cols" :data-source="data5" :row-selection="sel" :pagination="false"/>
+  </div>
+  <div id="t3">
+    <boost-table ref="t3" :columns="cols" :data-source="data3d" :row-selection="selDis" :pagination="false"/>
+  </div>
+  <div id="t4">
+    <boost-table ref="t4" :columns="cols" :data-source="data25" :pagination="pg" @change="onPgChange"/>
+    <span id="ch-act">{{ chAct }}</span>
+  </div>
+</div>
+<script type="module">
+import Vue from '/node_modules/vue/dist/vue.esm.js';
+import BoostTable from '/src/components/BoostTable/BoostTable.vue';
+new Vue({
+  el:'#app', components:{BoostTable},
+  data:()=>({
+    cols:[{title:'名称',dataIndex:'name',width:200},{title:'类型',dataIndex:'type',width:120}],
+    data3:[{key:0,name:'A',type:'X'},{key:1,name:'B',type:'Y'},{key:2,name:'C',type:'Z'}],
+    data5:Array.from({length:5},(_,i)=>({key:i,name:'P'+i,type:'X'})),
+    data3d:[{key:0,name:'Disabled'},{key:1,name:'Normal1'},{key:2,name:'Normal2'}],
+    data25:Array.from({length:25},(_,i)=>({key:i,name:'Item '+(i+1),type:'X'})),
+    sh:true,
+    sel:{type:'checkbox',selectedRowKeys:[0,1,2]},
+    selDis:{type:'checkbox',getCheckboxProps:r=>({disabled:r.key===0})},
+    pg:{mode:'client',pageSize:10,current:1,total:25},
+    chAct:'',
+  }),
+  methods:{onPgChange(pg,filters,sorter,extra){
+      if(pg&&pg.current!=null)this.pg.current=pg.current;
+      this.chAct=extra?extra.action:'paginate';
+    }},
+});
+</script></body></html>
