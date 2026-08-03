@@ -4,6 +4,7 @@
  */
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import Vue from 'vue';
 import BoostTable from '../../src/components/BoostTable/BoostTable.vue';
 
 // ============================================================
@@ -309,6 +310,40 @@ describe('Round2 — Props 补充测试', () => {
       const empty = wrapper.find('.boost-table-empty-placeholder');
       expect(empty.exists()).toBe(true);
       expect(empty.text()).toContain('暂无数据');
+    });
+
+    it('emptyText 函数返回 VNode 时不进入 JSON.stringify', () => {
+      const wrapper = mount(BoostTable, {
+        propsData: {
+          columns: basicColumns,
+          dataSource: [],
+          emptyText: (h) => h('strong', '自定义空状态'),
+        },
+      });
+
+      expect(wrapper.find('.boost-table-empty__description strong').text()).toBe('自定义空状态');
+    });
+
+    it('locale.emptyText 是带循环引用的 Vue 组件实例时可安全渲染', () => {
+      const EmptyComponent = Vue.extend({
+        name: 'LegacyEmptyComponent',
+        render(h) {
+          return h('span', { class: 'legacy-empty' }, '旧项目空状态');
+        },
+      });
+      const emptyVm = new EmptyComponent();
+
+      const wrapper = mount(BoostTable, {
+        propsData: {
+          columns: basicColumns,
+          dataSource: [],
+          locale: { emptyText: emptyVm },
+        },
+      });
+
+      expect(wrapper.find('.legacy-empty').text()).toBe('旧项目空状态');
+      wrapper.destroy();
+      emptyVm.$destroy();
     });
   });
 

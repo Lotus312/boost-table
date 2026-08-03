@@ -202,7 +202,9 @@
         <div v-if="hasEmptyTextSlot" class="boost-table-empty__description">
                 <SlotFnRenderer :fn="emptyTextSlot" :scope="{}" />
               </div>
-              <div v-else class="boost-table-empty__description">{{ emptyTextContent }}</div>
+              <div v-else class="boost-table-empty__description">
+                <boost-content-renderer :content="emptyTextContent" />
+              </div>
       </div>
     </div>
 
@@ -414,7 +416,9 @@
         <div v-if="hasEmptyTextSlot" class="boost-table-empty__description">
                 <SlotFnRenderer :fn="emptyTextSlot" :scope="{}" />
               </div>
-              <div v-else class="boost-table-empty__description">{{ emptyTextContent }}</div>
+              <div v-else class="boost-table-empty__description">
+                <boost-content-renderer :content="emptyTextContent" />
+              </div>
       </div>
     </div>
 
@@ -496,6 +500,7 @@ import BoostTableSummary from './BoostTableSummary';
 import SlotFnRenderer from './SlotFnRenderer';
 import BoostSorterIcon from './BoostSorterIcon';
 import BoostColumnTitle from './BoostColumnTitle';
+import BoostContentRenderer from './BoostContentRenderer';
 import tableTooltip from '../../utils/tooltip';
 import { useTableSelection } from '../../composables/useTableSelection';
 import { useTablePagination } from '../../composables/useTablePagination';
@@ -513,6 +518,7 @@ export default {
     SlotFnRenderer,
     BoostSorterIcon,
     BoostColumnTitle,
+    BoostContentRenderer,
   },
   props: {
     columns: { type: Array, default: () => [] },
@@ -687,9 +693,9 @@ export default {
     emptyTextContent() {
       // emptyText slot 优先
       if (this.emptyTextSlot) return '__SLOT__';
-      if (this.emptyText != null) {
-        return typeof this.emptyText === 'function' ? this.emptyText() : this.emptyText;
-      }
+      // 保留函数/VNode/组件实例，交给 BoostContentRenderer 安全渲染；
+      // 禁止再经过模板插值的 Vue 2 `_s()`/JSON.stringify。
+      if (this.emptyText != null) return this.emptyText;
       return (this.locale && this.locale.emptyText) || DEFAULT_EMPTY_TEXT;
     },
     hasEmptyTextSlot() {

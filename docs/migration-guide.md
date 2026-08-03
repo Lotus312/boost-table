@@ -94,6 +94,22 @@ bodyCell 插槽 > column.render > column.customRender
 表头作用域为 `{ title, column }`，单元格作用域为
 `{ text, record, index, column }`。两项配置可指向同一插槽名，也可使用不同插槽。
 
+### VNode 空状态
+
+0.1.3 起，`emptyText` 和 `locale.emptyText` 可以直接接收文本、返回
+VNode 的函数或旧项目传入的 Vue 组件实例：
+
+```js
+{
+  locale: {
+    emptyText: h => h('span', { class: 'custom-empty' }, '暂无数据'),
+  },
+}
+```
+
+这类内容会通过 VNode 渲染器输出，不会进入 Vue 2 的模板
+`JSON.stringify`。因此也兼容接口请求前先渲染空表格的异步数据场景。
+
 ### `column.slots.customRender`
 
 BoostTable 0.1.0/0.1.1 文档中的早期映射写法仍然可用：

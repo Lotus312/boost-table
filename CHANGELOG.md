@@ -2,6 +2,17 @@
 
 本仓库遵循 [Conventional Commits](https://www.conventionalcommits.org/)，版本遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.3] - 2026-08-03
+
+### Fixed
+
+- 修复空数据阶段的 `emptyText` / `locale.emptyText` 返回 VNode 或 Vue 组件实例时，被 Vue 2 模板插值调用 `JSON.stringify` 导致 `Converting circular structure to JSON`
+- 空状态改用专用 VNode 渲染器，同时保留字符串、函数和旧 Vue 组件实例的兼容
+
+### Tests
+
+- 新增函数返回 VNode 和带循环引用的 VueComponent 空状态回归测试
+
 ## [0.1.2] - 2026-08-03
 
 ### Fixed
